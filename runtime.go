@@ -19,39 +19,61 @@ const (
 
 // Ref identifies an immutable, one-based revision.
 type Ref struct {
-	ID       string
-	Revision int
+	ID       string `json:"id"`
+	Revision int    `json:"revision"`
 }
 
 func (r Ref) String() string { return fmt.Sprintf("%s@%d", r.ID, r.Revision) }
 
 type Entry struct {
-	ID, Scope, Text, Source string
-	Kind                    Kind
-	DependsOn               []Ref
+	ID        string       `json:"id"`
+	Scope     string       `json:"scope"`
+	Text      string       `json:"text"`
+	Source    string       `json:"source"`
+	Kind      Kind         `json:"kind"`
+	DependsOn []Ref        `json:"depends_on,omitempty"`
+	Git       *GitEvidence `json:"git,omitempty"`
+}
+
+// GitEvidence identifies a file or its absence in a committed snapshot.
+type GitEvidence struct {
+	Repository string `json:"repository"`
+	Path       string `json:"path"`
+	Commit     string `json:"commit"`
+	Blob       string `json:"blob,omitempty"`
+	Deleted    bool   `json:"deleted,omitempty"`
+}
+
+func (e Entry) clone() Entry {
+	e.DependsOn = slices.Clone(e.DependsOn)
+	if e.Git != nil {
+		git := *e.Git
+		e.Git = &git
+	}
+	return e
 }
 
 type Knowledge struct {
 	Entry
-	Revision int
+	Revision int `json:"revision"`
 }
 
 func (k Knowledge) ref() Ref { return Ref{k.ID, k.Revision} }
 
 func (k Knowledge) clone() Knowledge {
-	k.DependsOn = slices.Clone(k.DependsOn)
+	k.Entry = k.Entry.clone()
 	return k
 }
 
 type Review struct {
-	Item        Knowledge
-	Path        []Ref
-	Replacement Ref
+	Item        Knowledge `json:"item"`
+	Path        []Ref     `json:"path"`
+	Replacement Ref       `json:"replacement"`
 }
 
 type Resolution struct {
-	Current []Knowledge
-	Review  []Review
+	Current []Knowledge `json:"current"`
+	Review  []Review    `json:"review"`
 }
 
 // Runtime holds an in-memory history. Its zero value is ready for use.
@@ -104,12 +126,17 @@ func (r *Runtime) Record(entry Entry) (Ref, error) {
 			return Ref{}, errors.New("knowledge requires an id, scope, text and source")
 		}
 	}
+	if git := entry.Git; git != nil {
+		if entry.Kind != Fact || git.Repository == "" || git.Path == "" || git.Commit == "" || git.Deleted != (git.Blob == "") {
+			return Ref{}, errors.New("invalid Git evidence")
+		}
+	}
 	history := r.history[entry.ID]
 	if len(history) > 0 && (history[0].Scope != entry.Scope || history[0].Kind != entry.Kind) {
 		return Ref{}, fmt.Errorf("kind and scope are fixed for %s", entry.ID)
 	}
 
-	entry.DependsOn = slices.Clone(entry.DependsOn)
+	entry = entry.clone()
 	slices.SortFunc(entry.DependsOn, func(a, b Ref) int { return strings.Compare(a.ID, b.ID) })
 	for i, dep := range entry.DependsOn {
 		if i > 0 && dep.ID == entry.DependsOn[i-1].ID {
@@ -132,7 +159,7 @@ func (r *Runtime) Record(entry Entry) (Ref, error) {
 	}
 	if len(history) > 0 {
 		prev := history[len(history)-1]
-		if prev.Text == entry.Text && prev.Source == entry.Source && slices.Equal(prev.DependsOn, entry.DependsOn) {
+		if prev.Text == entry.Text && prev.Source == entry.Source && slices.Equal(prev.DependsOn, entry.DependsOn) && sameGit(prev.Git, entry.Git) {
 			return prev.ref(), nil
 		}
 	} else {
@@ -144,6 +171,13 @@ func (r *Runtime) Record(entry Entry) (Ref, error) {
 	item := Knowledge{entry, len(history) + 1}
 	r.history[entry.ID] = append(history, item)
 	return item.ref(), nil
+}
+
+func sameGit(a, b *GitEvidence) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
 }
 
 // Resolve returns a consistent snapshot in insertion order within each group.

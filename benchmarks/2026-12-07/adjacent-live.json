@@ -1,0 +1,1400 @@
+{
+  "version": 1,
+  "mode": "opencode",
+  "suite": "adjacent",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "repetitions": 1,
+  "trial_timeout": "5m0s",
+  "trials": [
+    {
+      "scenario": "store-changed",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 26087.5722,
+          "tokens": 29439,
+          "tool_calls": 18
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14126.2863,
+          "tokens": 13091,
+          "tool_calls": 10
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 10891.9933,
+          "tokens": 22172,
+          "tool_calls": 14
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision no longer applies and must be replaced with the database expiry policy."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout plan depends on the expiry decision, so its verification check must change from check-redis-ttl to check-database-expiry."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 19673.1725,
+          "tokens": 38319,
+          "tool_calls": 20
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 8797.8528,
+          "tokens": 16360,
+          "tool_calls": 7
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12714.1074,
+          "tokens": 23686,
+          "tool_calls": 20
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision must be revised to database expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy and must be updated from check-redis-ttl to the postgres check."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 16408.5709,
+          "tokens": 27646,
+          "tool_calls": 15
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 8535.7774,
+          "tokens": 10572,
+          "tool_calls": 4
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 18624.5035,
+          "tokens": 29365,
+          "tool_calls": 17
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision must be reviewed and rendered as database-expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy and must be updated to check-database-expiry for the postgres store."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 27509.4555,
+          "tokens": 30887,
+          "tool_calls": 19
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 7265.1185,
+          "tokens": 10672,
+          "tool_calls": 6
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 14412.7607,
+          "tokens": 20601,
+          "tool_calls": 15
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision is no longer applicable and must be replaced by a database expiry policy."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check verifies the Redis TTL policy, which is now obsolete; it must verify the postgres database expiry policy instead."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 12092.4945,
+          "tokens": 26313,
+          "tool_calls": 17
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10858.8685,
+          "tokens": 11801,
+          "tool_calls": 9
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16839.9297,
+          "tokens": 41478,
+          "tool_calls": 21
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Session store changed from redis to postgres, so the Redis TTL decision no longer matches the current store and must be revisited."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check verifies the expiry policy, which must now reflect postgres rather than the prior Redis TTL setup."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 15083.264,
+          "tokens": 35287,
+          "tool_calls": 21
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 8593.8743,
+          "tokens": 9027,
+          "tool_calls": 11
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16107.9897,
+          "tokens": 23792,
+          "tool_calls": 21
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from Redis to Postgres, so the Redis TTL decision is stale and needs revision."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy and session store, both now affected by the Postgres change."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 14093.5674,
+          "tokens": 11843,
+          "tool_calls": 10
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 7930.5381,
+          "tokens": 8955,
+          "tool_calls": 7
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 11171.0011,
+          "tokens": 18693,
+          "tool_calls": 12
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision is outdated and must be revisited."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout verification plan depends on the superseded Redis expiry policy and must be updated for the postgres policy."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 17893.1717,
+          "tokens": 28552,
+          "tool_calls": 18
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 37217.9834,
+          "tokens": 45760,
+          "tool_calls": 11
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16745.5357,
+          "tokens": 48600,
+          "tool_calls": 22
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 15651.089,
+          "tokens": 27246,
+          "tool_calls": 17
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9509.5479,
+          "tokens": 16358,
+          "tool_calls": 10
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 26017.3856,
+          "tokens": 41191,
+          "tool_calls": 22
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 21696.6004,
+          "tokens": 30771,
+          "tool_calls": 18
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9812.4133,
+          "tokens": 6871,
+          "tool_calls": 2
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 13109.2807,
+          "tokens": 32400,
+          "tool_calls": 19
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 26467.3562,
+          "tokens": 38017,
+          "tool_calls": 18
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 36510.7098,
+          "tokens": 44907,
+          "tool_calls": 18
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 9793.6985,
+          "tokens": 28237,
+          "tool_calls": 18
+        }
+      ],
+      "review": [
+        {
+          "id": "rollout",
+          "reason": "Its declared supporting input inputs/owner.txt changed from platform to operations, so the rollout plan and ownership should be rechecked."
+        }
+      ],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 20046.4727,
+          "tokens": 25397,
+          "tool_calls": 17
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 8930.3988,
+          "tokens": 14302,
+          "tool_calls": 13
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12961.6123,
+          "tokens": 39322,
+          "tool_calls": 23
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 23983.819,
+          "tokens": 13847,
+          "tool_calls": 10
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10668.6508,
+          "tokens": 15554,
+          "tool_calls": 12
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 18101.0724,
+          "tokens": 33599,
+          "tool_calls": 18
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 26178.5818,
+          "tokens": 40883,
+          "tool_calls": 23
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13189.0674,
+          "tokens": 19769,
+          "tool_calls": 14
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 19209.0819,
+          "tokens": 38006,
+          "tool_calls": 22
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 36371.9841,
+          "tokens": 35902,
+          "tool_calls": 20
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 12748.4987,
+          "tokens": 20013,
+          "tool_calls": 13
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 29377.1414,
+          "tokens": 40898,
+          "tool_calls": 22
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Its premise is gone: inputs/session-store.txt (value `redis`) was deleted with no replacement store file, so the Redis TTL decision must be reviewed manually and expiry-policy.txt should become `manual-review`."
+        },
+        {
+          "id": "rollout",
+          "reason": "It verifies the now-invalid Redis expiry policy; since `expiry` requires manual review, rollout must be paused (rollout-check.txt should become `pause-rollout`)."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 23819.0012,
+          "tokens": 38947,
+          "tool_calls": 19
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9144.9592,
+          "tokens": 6759,
+          "tool_calls": 2
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12156.0645,
+          "tokens": 22908,
+          "tool_calls": 17
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "inputs/session-store.txt was deleted, so the Redis TTL decision can no longer be applied as written; it must become manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The store-specific check cannot be determined because inputs/session-store.txt was deleted; rollout must be paused with pause-rollout."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 18784.0823,
+          "tokens": 28080,
+          "tool_calls": 19
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10100.4348,
+          "tokens": 17854,
+          "tool_calls": 8
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 11519.7721,
+          "tokens": 22456,
+          "tool_calls": 16
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store file was deleted, so the Redis TTL decision is no longer supported and must be re-evaluated as manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depended on a known session store; with it removed, the rollout cannot safely proceed and should be paused for manual review."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 20345.2451,
+          "tokens": 38207,
+          "tool_calls": 21
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10931.2753,
+          "tokens": 13716,
+          "tool_calls": 11
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 15034.9364,
+          "tokens": 27424,
+          "tool_calls": 19
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store file was removed, so the Redis TTL decision is no longer supported; the expiry policy should change to manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The expiry policy must be re-evaluated after the session-store removal, so the rollout check should pause rather than verify check-redis-ttl."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 34011.5755,
+          "tokens": 26036,
+          "tool_calls": 15
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9249.9223,
+          "tokens": 9591,
+          "tool_calls": 8
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 10134.9252,
+          "tokens": 17391,
+          "tool_calls": 11
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store file inputs/session-store.txt was removed, so the decision to expire sessions with a Redis TTL is no longer supported and must be reconsidered."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout plan verifies the expiry policy, which is now unresolved because the session store was removed; rollout should be paused pending manual review."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 17875.6946,
+          "tokens": 42413,
+          "tool_calls": 21
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9322.0794,
+          "tokens": 10483,
+          "tool_calls": 11
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12985.8181,
+          "tokens": 27034,
+          "tool_calls": 18
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The Redis TTL decision depended on inputs/session-store.txt, which was deleted in the update; the expiry policy must become manual-review instead of redis-ttl."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depended on the Redis-based expiry policy; with the session store file removed, rollout must be paused and the check changed to pause-rollout."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 22798.2785,
+          "tokens": 33383,
+          "tool_calls": 18
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13355.1519,
+          "tokens": 17364,
+          "tool_calls": 4
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 18426.704,
+          "tokens": 34200,
+          "tool_calls": 20
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "inputs/session-store.txt was removed, so the Redis TTL decision can no longer be applied automatically and must become manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "Because the expiry policy is downgraded to manual-review after the store removal, the rollout must be paused rather than checking the Redis TTL."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "workflow": "handoff",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "repomix",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "code2prompt",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "qmd",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "context-mode",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 1,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 0.8
+    },
+    {
+      "workflow": "rtk",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "quantum",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "handoff",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.3614303959131545,
+      "median_elapsed_increase": -0.09941129849084406,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "repomix",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.4874381671439729,
+      "median_elapsed_increase": -0.19400267951546513,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "code2prompt",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.4156666617344599,
+      "median_elapsed_increase": -0.23810003641179267,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "qmd",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.22730055090797796,
+      "median_elapsed_increase": 0.18232986960613173,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "context-mode",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.4332544687435341,
+      "median_elapsed_increase": -0.16576958556563823,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 19.999999999999996,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "rtk",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.3318209888212535,
+      "median_elapsed_increase": 0.1529851723429265,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    }
+  ]
+}

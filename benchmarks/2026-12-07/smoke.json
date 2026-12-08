@@ -1,0 +1,1194 @@
+{
+  "version": 1,
+  "mode": "smoke",
+  "repetitions": 1,
+  "trial_timeout": "5m0s",
+  "trials": [
+    {
+      "scenario": "store-changed",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 34.5086,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 73.7791,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 32.5526,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 68.7284,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.2171,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 72.7283,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.7314,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 77.7619,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 33.5707,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 74.276,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 70.0651,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "expiry@1 -\u003e inputs/session-store.txt@1 -\u003e inputs/session-store.txt@2"
+        },
+        {
+          "id": "rollout",
+          "reason": "rollout@1 -\u003e expiry@1 -\u003e inputs/session-store.txt@1 -\u003e inputs/session-store.txt@2"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.5487,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 71.1313,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": null,
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 32.6269,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 70.4705,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": null,
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.805,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 77.0003,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": null,
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 30.8136,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 70.7925,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": null,
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0.5008,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 76.8424,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": null,
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.6319,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 76.4177,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": null,
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 36.685,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 31.138,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 32.3309,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 30.7409,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 30.7003,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 33.1919,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 30.5526,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "expiry@1 -\u003e inputs/session-store.txt@1 -\u003e inputs/session-store.txt@2"
+        },
+        {
+          "id": "rollout",
+          "reason": "rollout@1 -\u003e expiry@1 -\u003e inputs/session-store.txt@1 -\u003e inputs/session-store.txt@2"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 30.8256,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 33.1154,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.3245,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 34.9063,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "session store changed"
+        },
+        {
+          "id": "rollout",
+          "reason": "expiry policy depends on session store"
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "workflow": "handoff",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "wiki",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "folders",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "skills",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "combined",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "quantum",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "handoff",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "wiki",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "folders",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "skills",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "combined",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    }
+  ]
+}

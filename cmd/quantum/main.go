@@ -9,23 +9,48 @@ import (
 	"quantum"
 )
 
-const usage = "Usage: quantum demo"
+const usage = `Usage: quantum <command>
+
+  record  Record a fact, decision, or plan from JSON on stdin
+  read    Read the latest or an exact revision
+  resolve List current entries and the review queue for a scope
+  git     Track and refresh evidence from committed Git files
+  demo    Show the storage migration example
+  bench   Run the benchmark`
 
 func main() {
 	args := os.Args[1:]
-	if len(args) == 1 {
-		switch args[0] {
-		case "-h", "--help", "help":
-			fmt.Println(usage)
-			return
-		case "demo":
-			if err := demo(os.Stdout); err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
-			}
-			return
-		}
+	if len(args) == 0 {
+		usageError()
 	}
+	var err error
+	switch args[0] {
+	case "bench":
+		err = bench(args[1:], os.Stdout, os.Stderr)
+	case "record", "read", "resolve":
+		err = knowledgeCommand(args[0], args[1:], os.Stdin, os.Stdout)
+	case "git":
+		err = gitCommand(args[1:], os.Stdout)
+	case "demo":
+		if len(args) != 1 {
+			usageError()
+		}
+		err = demo(os.Stdout)
+	case "-h", "--help", "help":
+		if len(args) != 1 {
+			usageError()
+		}
+		fmt.Println(usage)
+	default:
+		usageError()
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func usageError() {
 	fmt.Fprintln(os.Stderr, usage)
 	os.Exit(2)
 }
@@ -72,13 +97,17 @@ func demo(out io.Writer) error {
 	result := runtime.Resolve(scope)
 	fmt.Fprintln(out, "Current after migration:", ids(result.Current))
 	for _, row := range result.Review {
-		var chain []string
-		for _, ref := range row.Path {
-			chain = append(chain, ref.String())
-		}
-		fmt.Fprintf(out, "Review %s (now %s)\n", strings.Join(chain, " -> "), row.Replacement)
+		fmt.Fprintln(out, reviewLine(row))
 	}
 	return nil
+}
+
+func reviewLine(row quantum.Review) string {
+	var chain []string
+	for _, ref := range row.Path {
+		chain = append(chain, ref.String())
+	}
+	return fmt.Sprintf("Review %s (now %s)", strings.Join(chain, " -> "), row.Replacement)
 }
 
 func ids(entries []quantum.Knowledge) string {

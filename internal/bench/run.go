@@ -1,0 +1,455 @@
+// Package bench runs paired evaluations against isolated fixture repositories.
+package bench
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+)
+
+type finding struct {
+	ID     string `json:"id"`
+	Reason string `json:"reason"`
+}
+
+type request struct {
+	Version       int                 `json:"version"`
+	Scenario      string              `json:"scenario"`
+	Workflow      string              `json:"workflow"`
+	Repetition    int                 `json:"repetition"`
+	Phase         string              `json:"phase"`
+	Instructions  string              `json:"workflow_instructions"`
+	Task          string              `json:"task"`
+	Items         []item              `json:"items"`
+	BeforeCommit  string              `json:"before_commit"`
+	AfterCommit   string              `json:"after_commit,omitempty"`
+	ReviewPaths   map[string][]string `json:"quantum_review_paths,omitempty"`
+	Untracked     []string            `json:"quantum_untracked,omitempty"`
+	Review        []finding           `json:"review,omitempty"`
+	ReviewContext string              `json:"review_context,omitempty"`
+}
+
+type response struct {
+	Citations map[string][]string `json:"citations,omitempty"`
+	Review    []finding           `json:"review,omitempty"`
+	Tokens    *int64              `json:"tokens,omitempty"`
+	ToolCalls *int64              `json:"tool_calls,omitempty"`
+}
+
+type phaseResult struct {
+	Phase     string  `json:"phase"`
+	ElapsedMS float64 `json:"elapsed_ms"`
+	Tokens    *int64  `json:"tokens"`
+	ToolCalls *int64  `json:"tool_calls"`
+}
+
+type trial struct {
+	Scenario     string        `json:"scenario"`
+	Workflow     string        `json:"workflow"`
+	Repetition   int           `json:"repetition"`
+	BeforeCommit string        `json:"before_commit"`
+	AfterCommit  string        `json:"after_commit,omitempty"`
+	Status       string        `json:"status"`
+	Error        string        `json:"error,omitempty"`
+	Phases       []phaseResult `json:"phases"`
+	Review       []finding     `json:"review"`
+	Expected     []string      `json:"expected_review_ids"`
+	Critical     []string      `json:"critical_review_ids"`
+	Untracked    []string      `json:"quantum_untracked,omitempty"`
+	Checks       []checkResult `json:"checks"`
+}
+
+type checkResult struct {
+	Path     string `json:"path"`
+	Passed   bool   `json:"passed"`
+	Critical bool   `json:"critical"`
+}
+
+type Report struct {
+	Version     int          `json:"version"`
+	Mode        string       `json:"mode"`
+	Suite       string       `json:"suite,omitempty"`
+	Model       string       `json:"model,omitempty"`
+	Repetitions int          `json:"repetitions"`
+	Timeout     string       `json:"trial_timeout"`
+	Trials      []trial      `json:"trials"`
+	Summaries   []summary    `json:"summaries"`
+	Comparisons []comparison `json:"comparisons"`
+}
+
+type adapter func(context.Context, string, request) (response, error)
+
+type Options struct {
+	Runner          string
+	CodexModel      string
+	OpenRouterModel string
+	OpenCode        string
+	AdjacentTools   string
+	Repeat          int
+	Timeout         time.Duration
+	Progress        io.Writer
+}
+
+// Run uses the chosen adapter for each phase. Empty adapter settings select a
+// deterministic smoke runner that exercises the harness without model calls.
+func Run(ctx context.Context, options Options) (Report, error) {
+	if options.Runner != "" && (options.CodexModel != "" || options.OpenRouterModel != "" || options.OpenCode != "") ||
+		options.CodexModel != "" && (options.OpenRouterModel != "" || options.OpenCode != "") {
+		return Report{}, errors.New("choose one of -runner, -codex-model, -openrouter, or -opencode")
+	}
+	if options.OpenCode != "" && options.OpenRouterModel == "" {
+		options.OpenRouterModel = DefaultOpenRouterModel
+	}
+	var apiKey string
+	if options.OpenRouterModel != "" {
+		key, err := loadOpenRouterKey(".env")
+		if err != nil {
+			return Report{}, err
+		}
+		apiKey = key
+	}
+	report := Report{Version: 1, Mode: "smoke", Repetitions: options.Repeat, Timeout: options.Timeout.String()}
+	run := smoke
+	if options.Runner != "" {
+		path, err := exec.LookPath(options.Runner)
+		if err != nil {
+			return Report{}, err
+		}
+		path, err = filepath.Abs(path)
+		if err != nil {
+			return Report{}, err
+		}
+		report.Mode = "external"
+		run = processAdapter(path)
+	}
+	if options.OpenCode != "" {
+		path, err := exec.LookPath(options.OpenCode)
+		if err != nil {
+			return Report{}, fmt.Errorf("locate OpenCode CLI: %w", err)
+		}
+		path, err = filepath.Abs(path)
+		if err != nil {
+			return Report{}, err
+		}
+		home, err := os.MkdirTemp("", "quantum-opencode-")
+		if err != nil {
+			return Report{}, err
+		}
+		defer os.RemoveAll(home)
+		report.Mode, report.Model = "opencode", options.OpenRouterModel
+		run = openCodeAdapter(path, report.Model, home, apiKey)
+	} else if options.CodexModel != "" || options.OpenRouterModel != "" {
+		path, err := findCodex()
+		if err != nil {
+			return Report{}, err
+		}
+		report.Mode, report.Model = "codex", options.CodexModel
+		var config []string
+		var codexHome string
+		if options.OpenRouterModel != "" {
+			// Use a fresh Codex home so user integrations and authentication
+			// stay outside the fixture sessions sent through OpenRouter.
+			home, err := os.MkdirTemp("", "quantum-openrouter-")
+			if err != nil {
+				return Report{}, err
+			}
+			defer os.RemoveAll(home)
+			codexHome = home
+			config = slices.Clone(openRouterConfig)
+			if runtime.GOOS == "windows" {
+				// The temporary home has no provisioned elevated sandbox.
+				config = append(config, `windows.sandbox="unelevated"`)
+			}
+			report.Mode, report.Model = "openrouter", options.OpenRouterModel
+		}
+		run = codexAdapter(path, report.Model, codexHome, apiKey, config...)
+	}
+	if _, err := exec.LookPath("git"); err != nil {
+		return Report{}, fmt.Errorf("benchmark requires Git: %w", err)
+	}
+	selected := workflows
+	if options.AdjacentTools != "" {
+		if report.Mode != "opencode" {
+			return Report{}, errors.New("-adjacent-tools requires -opencode")
+		}
+		tools, err := loadAdjacentTools(options.AdjacentTools)
+		if err != nil {
+			return Report{}, err
+		}
+		selected, run, report.Suite = adjacentWorkflows, tools.withReviewContext(run), "adjacent"
+	}
+	scenarios := fixtures()
+	total := len(scenarios) * len(selected) * options.Repeat
+	progress := benchmarkProgress{out: options.Progress}
+	started := time.Now()
+	mode := report.Mode
+	if report.Model != "" {
+		mode += " · " + report.Model
+	}
+	progress.log("Benchmark started · %s · %d trials · %s timeout per trial\n", mode, total, options.Timeout)
+	for scenarioIndex, fixture := range scenarios {
+		for repetition := 1; repetition <= options.Repeat; repetition++ {
+			for i := range selected {
+				if err := ctx.Err(); err != nil {
+					return Report{}, err
+				}
+				// Rotate order to distribute first-run effects across workflows.
+				workflow := selected[(i+scenarioIndex+repetition-1)%len(selected)]
+				index := len(report.Trials) + 1
+				progress.log("[%d/%d] %s / %s (repetition %d/%d)\n", index, total,
+					fixture.id, workflow.id, repetition, options.Repeat)
+				trialStart := time.Now()
+				result, err := runTrial(ctx, run, options.Timeout, fixture, workflow, repetition, progress)
+				if err != nil {
+					return Report{}, fmt.Errorf("%s/%s: %w", fixture.id, workflow.id, err)
+				}
+				progress.trialDone(index, total, result, time.Since(trialStart))
+				report.Trials = append(report.Trials, result)
+			}
+		}
+	}
+	report.Summaries, report.Comparisons = summarize(report.Trials, selected, report.Mode != "smoke")
+	progress.summary(report, time.Since(started))
+	return report, nil
+}
+
+func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture scenario, workflow workflow, repetition int, progress benchmarkProgress) (trial, error) {
+	dir, err := os.MkdirTemp("", "quantum-bench-")
+	if err != nil {
+		return trial{}, err
+	}
+	defer os.RemoveAll(dir)
+	if _, err := git(ctx, dir, "init", "-q", "--template="); err != nil {
+		return trial{}, err
+	}
+	for path, content := range fixture.before {
+		if err := write(dir, path, content); err != nil {
+			return trial{}, err
+		}
+	}
+	for path, content := range map[string]string{
+		expiryPath: "redis-ttl\n", rolloutPath: "check-redis-ttl\n", policyPath: "secure\n",
+	} {
+		if err := write(dir, path, content); err != nil {
+			return trial{}, err
+		}
+	}
+	if _, err := git(ctx, dir, "add", "-f", "--", "."); err != nil {
+		return trial{}, err
+	}
+	before, err := commit(ctx, dir, "initial snapshot")
+	if err != nil {
+		return trial{}, err
+	}
+
+	req := request{Version: 1, Scenario: fixture.id, Workflow: workflow.id, Repetition: repetition,
+		Instructions: workflow.instructions, Task: task, Items: items, BeforeCommit: before}
+	result := trial{Scenario: fixture.id, Workflow: workflow.id, Repetition: repetition, BeforeCommit: before, Status: "failed"}
+	for id, critical := range fixture.labels {
+		result.Expected = append(result.Expected, id)
+		if critical {
+			result.Critical = append(result.Critical, id)
+		}
+	}
+	slices.Sort(result.Expected)
+	slices.Sort(result.Critical)
+
+	budget, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	deadline, _ := budget.Deadline()
+	invoke := func(phase string, started time.Time) (response, error) {
+		req.Phase = phase
+		stopHeartbeat := progress.phaseStarted(phase, started, deadline)
+		answer, err := run(budget, dir, req)
+		stopHeartbeat()
+		if budgetErr := budget.Err(); budgetErr != nil {
+			err = budgetErr
+		}
+		metrics := phaseResult{
+			Phase: phase, ElapsedMS: float64(time.Since(started)) / float64(time.Millisecond),
+			Tokens: answer.Tokens, ToolCalls: answer.ToolCalls,
+		}
+		result.Phases = append(result.Phases, metrics)
+		progress.phaseDone(metrics, err)
+		return answer, err
+	}
+	fail := func(phase string, err error) (trial, error) {
+		if ctx.Err() != nil {
+			return trial{}, ctx.Err()
+		}
+		if errors.Is(budget.Err(), context.DeadlineExceeded) {
+			result.Status = "timeout"
+		}
+		result.Error = phase + ": " + err.Error()
+		return result, nil
+	}
+	capture, err := invoke("capture", time.Now())
+	if err != nil {
+		return fail("capture", err)
+	}
+	if err := unchanged(budget, dir, before); err != nil {
+		return fail("capture", err)
+	}
+
+	for path := range fixture.before {
+		if content, exists := fixture.after[path]; exists {
+			err = write(dir, path, content)
+		} else {
+			err = os.Remove(filepath.Join(dir, path))
+		}
+		if err != nil {
+			return trial{}, err
+		}
+	}
+	if _, err := git(ctx, dir, "add", "-u", "--", "inputs"); err != nil {
+		return trial{}, err
+	}
+	after, err := commit(ctx, dir, "repository update")
+	if err != nil {
+		return trial{}, err
+	}
+	req.AfterCommit, result.AfterCommit = after, after
+	reviewStart := time.Now()
+	if workflow.id == "quantum" {
+		req.ReviewPaths, req.Untracked, err = resolveQuantum(fixture, capture.Citations)
+		if err != nil {
+			return fail("quantum", err)
+		}
+		result.Untracked = req.Untracked
+	}
+	reviewed, err := invoke("review", reviewStart)
+	if err != nil {
+		return fail("review", err)
+	}
+	if err := unchanged(budget, dir, after); err != nil {
+		return fail("review", err)
+	}
+	result.Review, req.Review = reviewed.Review, reviewed.Review
+	if _, err := invoke("implement", time.Now()); err != nil {
+		return fail("implement", err)
+	}
+	result.Status = "passed"
+	for _, check := range fixture.checks {
+		data, err := os.ReadFile(filepath.Join(dir, check.path))
+		passed := err == nil && strings.TrimSpace(string(data)) == check.want
+		result.Checks = append(result.Checks, checkResult{check.path, passed, check.critical})
+		if !passed {
+			result.Status = "failed"
+		}
+	}
+	return result, nil
+}
+
+func processAdapter(path string) adapter {
+	return func(ctx context.Context, dir string, req request) (response, error) {
+		payload, err := json.Marshal(req)
+		if err != nil {
+			return response{}, err
+		}
+		cmd := exec.CommandContext(ctx, path)
+		cmd.Dir, cmd.Stdin = dir, bytes.NewReader(payload)
+		cmd.WaitDelay = 2 * time.Second
+		output, runErr := cmd.Output()
+		if runErr != nil {
+			runErr = subprocessFailure(runErr, "", os.Getenv(openRouterKey))
+		}
+		var result *response
+		if err := json.Unmarshal(output, &result); err != nil {
+			if runErr != nil {
+				return response{}, runErr
+			}
+			return response{}, fmt.Errorf("adapter response must be a JSON object: %w", err)
+		}
+		if result == nil {
+			return response{}, errors.New("adapter response must be a JSON object")
+		}
+		if runErr == nil {
+			runErr = validateResponse(req.Phase, *result)
+		}
+		return *result, runErr
+	}
+}
+
+func subprocessFailure(err error, detail, key string) error {
+	if detail == "" {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) {
+			detail = strings.TrimSpace(string(exit.Stderr))
+		}
+	}
+	if detail == "" {
+		return err
+	}
+	if key != "" {
+		detail = strings.ReplaceAll(detail, key, "[redacted]")
+	}
+	return fmt.Errorf("%w: %s", err, detail)
+}
+
+func validateResponse(phase string, result response) error {
+	if (result.Tokens != nil && *result.Tokens < 0) || (result.ToolCalls != nil && *result.ToolCalls < 0) {
+		return errors.New("adapter usage counters must be nonnegative")
+	}
+	if phase == "review" && result.Review == nil {
+		return errors.New("review response requires an array, even when empty")
+	}
+	for _, finding := range result.Review {
+		if strings.TrimSpace(finding.ID) == "" || strings.TrimSpace(finding.Reason) == "" {
+			return errors.New("review entries require an ID and a reason")
+		}
+	}
+	return nil
+}
+
+func unchanged(ctx context.Context, dir, expectedCommit string) error {
+	head, err := git(ctx, dir, "rev-parse", "HEAD")
+	if err != nil {
+		return err
+	}
+	if head != expectedCommit {
+		return errors.New("Git HEAD changed before the implement phase")
+	}
+	status, err := git(ctx, dir, "status", "--porcelain", "--untracked-files=no")
+	if err == nil && status != "" {
+		return errors.New("tracked files changed before the implement phase")
+	}
+	return err
+}
+
+func git(ctx context.Context, dir string, args ...string) (string, error) {
+	config := []string{"-c", "core.autocrlf=false", "-c", "core.hooksPath=.git/disabled-hooks",
+		"-c", "user.name=Quantum Benchmark", "-c", "user.email=bench@quantum.invalid"}
+	cmd := exec.CommandContext(ctx, "git", append(config, args...)...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_AUTHOR_DATE=2020-01-01T00:00:00Z", "GIT_COMMITTER_DATE=2020-01-01T00:00:00Z")
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("git %s: %w (%s)", args[0], err, strings.TrimSpace(string(output)))
+	}
+	return strings.TrimSpace(string(output)), nil
+}
+
+func commit(ctx context.Context, dir, message string) (string, error) {
+	if _, err := git(ctx, dir, "commit", "-q", "--no-gpg-sign", "-m", message); err != nil {
+		return "", err
+	}
+	return git(ctx, dir, "rev-parse", "HEAD")
+}
+
+func write(dir, path, content string) error {
+	target := filepath.Join(dir, path)
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(target, []byte(content), 0o644)
+}
