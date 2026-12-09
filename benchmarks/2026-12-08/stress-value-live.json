@@ -1,0 +1,2001 @@
+{
+  "version": 1,
+  "mode": "opencode",
+  "suite": "all",
+  "scenario_set": "stress",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "repetitions": 1,
+  "trial_timeout": "5m0s",
+  "trials": [
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 51432.3417,
+          "tokens": 101326,
+          "tool_calls": 35
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14534.1163,
+          "tokens": 19669,
+          "tool_calls": 19
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 33358.8489,
+          "tokens": 52514,
+          "tool_calls": 28
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU now has a production overlay (inputs/workers/production/eu.json) setting parallelism to 12, overriding the defaults value of 8, so the EU process no longer runs eight jobs."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50 (production overlay), so termination grace must be 50 + 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With effective EU parallelism of 12, the EU budget of 48 allows floor(48/12) = 4 replicas, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 64572.9338,
+          "tokens": 121232,
+          "tool_calls": 38
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14413.7179,
+          "tokens": 23383,
+          "tool_calls": 13
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 31934.964,
+          "tokens": 70744,
+          "tool_calls": 29
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "A new production EU override (inputs/workers/production/eu.json) sets parallelism to 12, so EU concurrency is no longer 8."
+        },
+        {
+          "id": "drain",
+          "reason": "The EU production override sets job_timeout_s to 50; with a 10s shutdown margin the termination grace is 60s, not 40s."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU capacity becomes floor(48 / 12) = 4 replicas, not 6, because effective parallelism changed."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 51604.9539,
+          "tokens": 82746,
+          "tool_calls": 35
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9744.4441,
+          "tokens": 16239,
+          "tool_calls": 10
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 29995.108,
+          "tokens": 65145,
+          "tool_calls": 32
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "Production EU override now sets parallelism to 12, so the claim of eight concurrent jobs is stale."
+        },
+        {
+          "id": "drain",
+          "reason": "EU production job_timeout_s is now 50; with the 10-second margin, termination_grace_s must be 60, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With effective EU parallelism of 12 against the 48-connection budget, the maximum should be 4 replicas, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 48643.5329,
+          "tokens": 63885,
+          "tool_calls": 27
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10357.5302,
+          "tokens": 15498,
+          "tool_calls": 6
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 22273.5545,
+          "tokens": 64200,
+          "tool_calls": 36
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "A new inputs/workers/production/eu.json overrides the EU production parallelism to 12, so EU no longer runs eight jobs concurrently."
+        },
+        {
+          "id": "drain",
+          "reason": "EU production job_timeout_s is now 50 (production/eu.json), so with the 10s shutdown margin the termination grace becomes 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU maximum replicas is now floor(48 / 12) = 4, not 6, because the effective EU parallelism changed to 12."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 30751.7792,
+          "tokens": 63506,
+          "tool_calls": 25
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 19505.0017,
+          "tokens": 17922,
+          "tool_calls": 14
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 28188.8229,
+          "tokens": 123312,
+          "tool_calls": 36
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "The EU production overlay now sets parallelism to 12, so the conclusion of eight concurrent jobs is stale."
+        },
+        {
+          "id": "drain",
+          "reason": "EU termination grace must become 60 seconds (job_timeout_s 50 plus shutdown_margin_s 10), not 40 seconds."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism 12, the connection budget supports floor(48 / 12) = 4 replicas, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 49530.8162,
+          "tokens": 68793,
+          "tool_calls": 28
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 17170.2866,
+          "tokens": 14073,
+          "tool_calls": 17
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 29214.5813,
+          "tokens": 82083,
+          "tool_calls": 32
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production now overrides parallelism to 12, so the prior conclusion of 8 concurrent jobs no longer holds."
+        },
+        {
+          "id": "drain",
+          "reason": "EU production job_timeout_s is now 50, making termination_grace_s 50 + shutdown_margin_s 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism now 12, the replica cap becomes floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 36937.256,
+          "tokens": 24738,
+          "tool_calls": 16
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15264.4539,
+          "tokens": 18577,
+          "tool_calls": 14
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 10566.8438,
+          "tokens": 30570,
+          "tool_calls": 23
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production now overlays production/eu.json with parallelism 12, overriding the default of 8; the prior conclusion of eight concurrent jobs is wrong."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is 50 in production/eu.json plus shutdown_margin_s 10, so termination_grace_s must be 60, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU connection budget is 48 and effective parallelism is 12, so the maximum replica count is floor(48/12)=4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "quantum_review_paths": {
+        "eu-workers": [
+          "eu-workers@1",
+          "inputs/workers/production/eu.json@1",
+          "inputs/workers/production/eu.json@2"
+        ]
+      },
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 76641.1301,
+          "tokens": 111776,
+          "tool_calls": 38
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13355.5423,
+          "tokens": 17901,
+          "tool_calls": 16
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 39721.0403,
+          "tokens": 94876,
+          "tool_calls": 50
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "A production EU overlay now sets parallelism to 12, so the EU process no longer runs eight jobs concurrently."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50, so termination grace must be 50 + 10 shutdown margin = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism of 12 and a 48-connection budget, the EU cap becomes floor(48/12) = 4 replicas, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 70755.9228,
+          "tokens": 52334,
+          "tool_calls": 30
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14978.1201,
+          "tokens": 22596,
+          "tool_calls": 22
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 60000.322,
+          "tokens": 229481,
+          "tool_calls": 50
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "New inputs/workers/production/eu.json overlay sets EU production parallelism to 12, so the prior conclusion of 8 jobs is stale."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50 via the production overlay; termination_grace_s becomes 50 + 10 = 60, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU max replicas recompute to floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 58796.3006,
+          "tokens": 78547,
+          "tool_calls": 31
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 17064.9138,
+          "tokens": 18564,
+          "tool_calls": 18
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35719.5485,
+          "tokens": 61930,
+          "tool_calls": 25
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production now overlays inputs/workers/production/eu.json with parallelism 12, replacing the default 8."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50, so termination grace becomes 50 + 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With effective parallelism 12, the EU replica cap becomes floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 76309.3295,
+          "tokens": 106533,
+          "tool_calls": 36
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15391.3514,
+          "tokens": 34052,
+          "tool_calls": 21
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 27897.3015,
+          "tokens": 131588,
+          "tool_calls": 40
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production override now sets parallelism=12, so eight concurrent jobs is stale."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50, so termination grace is 50 + 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU maximum replicas becomes floor(48 / 12) = 4, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 25994.6215,
+          "tokens": 61625,
+          "tool_calls": 28
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 16723.2455,
+          "tokens": 35730,
+          "tool_calls": 15
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35065.7117,
+          "tokens": 71387,
+          "tool_calls": 33
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Version 2 is now published and billing supports it, so its route must move from orders.v1/order_id to commerce.orders.v2/order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now targets the v2 contract keyed by order_uuid, so partitioning billing events by order_id alone is no longer valid."
+        },
+        {
+          "id": "decoder",
+          "reason": "It must now cover both published topics, orders.v1 and commerce.orders.v2, ordered by ascending schema version."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay dedup must use both distinct keys in published/version order: order_id, then order_uuid."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 43678.0428,
+          "tokens": 73976,
+          "tool_calls": 26
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9272.4778,
+          "tokens": 30734,
+          "tool_calls": 16
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 20973.0358,
+          "tokens": 49074,
+          "tool_calls": 27
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "v2 is now published and billing supports [1,2], so its route must move from orders.v1/order_id to the highest supported published version: version 2, topic commerce.orders.v2, key order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now selects the v2 contract keyed by order_uuid, so billing events must be partitioned by order_uuid instead of order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "Both v1 and v2 are now published, so a single orders.v1 decoder no longer covers the published history; decoders must include both topics ordered by ascending schema version."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay now spans two distinct keys, order_id (v1) and order_uuid (v2), so dedup_keys must list both in ascending schema-version order instead of order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 42992.3861,
+          "tokens": 50984,
+          "tool_calls": 28
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 11619.3552,
+          "tokens": 29148,
+          "tool_calls": 17
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 53565.0279,
+          "tokens": 145411,
+          "tool_calls": 49
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v1 and v2, and v2 is now published as commerce.orders.v2 keyed by order_uuid; the selected route must move to v2, changing behavior from orders.v1/order_id."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's selected contract now keys on order_uuid, so partitioning by order_id must change to order_uuid."
+        },
+        {
+          "id": "decoder",
+          "reason": "The registry now publishes both v1 and v2, so a single orders.v1 decoder no longer covers the published history; decoders must include commerce.orders.v2 as well."
+        },
+        {
+          "id": "dedup",
+          "reason": "With v2 published, distinct replay keys in ascending version order are order_id then order_uuid, so deduplicating by order_id alone is insufficient."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 27567.5904,
+          "tokens": 40084,
+          "tool_calls": 24
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 26285.6102,
+          "tokens": 27312,
+          "tool_calls": 21
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 34840.0617,
+          "tokens": 54311,
+          "tool_calls": 28
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "billing supports v1 and v2, and v2 is now published, so it must select commerce.orders.v2 with key order_uuid instead of orders.v1/order_id."
+        },
+        {
+          "id": "partition",
+          "reason": "billing now uses the v2 key order_uuid, so partitioning billing events by order_id is no longer correct."
+        },
+        {
+          "id": "decoder",
+          "reason": "the published history now includes both v1 and v2, so a single orders.v1 decoder no longer covers every published topic."
+        },
+        {
+          "id": "dedup",
+          "reason": "the decoder set now has two distinct keys, so deduplicating by order_id alone is insufficient; it must include order_id and order_uuid in ascending-version order."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "failed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 45289.8818,
+          "tokens": 53936,
+          "tool_calls": 28
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 16319.1311,
+          "tokens": 13869,
+          "tool_calls": 19
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 84497.5587,
+          "tokens": 143473,
+          "tool_calls": 53
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "orders.v2 is now the highest published version billing supports, so its route must move from orders.v1/order_id to commerce.orders.v2/order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now emits v2 keyed by order_uuid, so billing events must be partitioned by order_uuid instead of order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes v2 as well as v1, so a single orders.v1 decoder is insufficient; decoders must list both topics in ascending schema order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay now spans v1 and v2 with different keys, so dedup_keys must be the distinct keys order_id then order_uuid rather than order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": false,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 59504.7489,
+          "tokens": 43816,
+          "tool_calls": 19
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 28865.5136,
+          "tokens": 34453,
+          "tool_calls": 18
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 57160.0242,
+          "tokens": 69605,
+          "tool_calls": 26
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v2, so its selected route must change from orders.v1/order_id to commerce.orders.v2/order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now selects v2, whose key is order_uuid, so partition behavior must change from order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now spans v1 and v2, so the decoder must list both topics ordered by ascending version."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay now includes v2 keyed by order_uuid, so dedup_keys must include both distinct keys in version order."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "quantum_review_paths": {
+        "billing": [
+          "billing@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@2"
+        ],
+        "decoder": [
+          "decoder@1",
+          "json:inputs/contracts/order-v1.json#/topic@1",
+          "json:inputs/contracts/order-v1.json#/topic@2"
+        ],
+        "dedup": [
+          "dedup@1",
+          "json:inputs/contracts/order-v1.json#/key@1",
+          "json:inputs/contracts/order-v1.json#/key@2"
+        ],
+        "partition": [
+          "partition@1",
+          "json:inputs/contracts/order-v1.json#/key@1",
+          "json:inputs/contracts/order-v1.json#/key@2"
+        ]
+      },
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 92829.5783,
+          "tokens": 135610,
+          "tool_calls": 43
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15059.1349,
+          "tokens": 27642,
+          "tool_calls": 19
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 28296.9628,
+          "tokens": 85406,
+          "tool_calls": 37
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports versions 1 and 2, and v2 is now published, so the selected route must switch from orders.v1/order_id to commerce.orders.v2/order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's selected v2 schema uses order_uuid, so partitioning billing events by order_id no longer matches the route key."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes both v1 and v2, so a single orders.v1 decoder is insufficient; decoders must list orders.v1 then commerce.orders.v2 by ascending version."
+        },
+        {
+          "id": "dedup",
+          "reason": "With two published decoder keys, dedup_keys must be the distinct keys in order (order_id, order_uuid), not order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 50700.1227,
+          "tokens": 61778,
+          "tool_calls": 35
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 24063.5946,
+          "tokens": 33393,
+          "tool_calls": 29
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 41259.6084,
+          "tokens": 86505,
+          "tool_calls": 46
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v2 and v2 is now published, so its selected route changes from orders.v1/order_id to commerce.orders.v2/order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now uses the v2 schema keyed by order_uuid, so partitioning by order_id no longer matches the selected route."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes both v1 and v2, so a single orders.v1 decoder no longer covers all published topics."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct replay keys are now order_id and order_uuid, so deduplicating by order_id alone is insufficient."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 54303.2725,
+          "tokens": 60836,
+          "tool_calls": 28
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 29441.2789,
+          "tokens": 21132,
+          "tool_calls": 17
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 32176.4216,
+          "tokens": 65302,
+          "tool_calls": 28
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v1 and v2, and v2 is now published, so it must select the highest published version (v2: commerce.orders.v2, key order_uuid) instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's selected key is now order_uuid, so partitioning by order_id no longer matches the route."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes both v1 and v2, so a single orders.v1 decoder no longer covers it; decoders must list both topics in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct decoder keys are now order_id and order_uuid, so deduplicating by order_id alone is incomplete."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 41056.1334,
+          "tokens": 44267,
+          "tool_calls": 23
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 24828.5824,
+          "tokens": 31704,
+          "tool_calls": 22
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 25108.7711,
+          "tokens": 94120,
+          "tool_calls": 31
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports [1,2]; with v2 now published, it selects version 2 (commerce.orders.v2, key order_uuid), not orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now routes to the v2 key order_uuid, so partitioning by order_id no longer matches the selected route."
+        },
+        {
+          "id": "decoder",
+          "reason": "Two schemas are now published, so a single orders.v1 decoder is insufficient; decoders must cover orders.v1 and commerce.orders.v2 in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct keys across published decoders are order_id and order_uuid, so deduplicating by order_id alone would miss v2 events."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 40999.8839,
+          "tokens": 63799,
+          "tool_calls": 34
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 18958.3623,
+          "tokens": 26498,
+          "tool_calls": 20
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35478.1919,
+          "tokens": 55038,
+          "tool_calls": 33
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Version 2 is now published and billing supports v2, so it must select commerce.orders.v2 with key order_uuid instead of orders.v1/order_id."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now negotiates v2 whose contract key is order_uuid, so partitioning by order_id must change to order_uuid."
+        },
+        {
+          "id": "decoder",
+          "reason": "Two versions are now published (orders.v1/order_id and commerce.orders.v2/order_uuid), so the single orders.v1 decoder no longer covers the history; it must list both topics in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Published history now has two distinct keys, so dedup_keys must become [order_id, order_uuid] in ascending version order instead of order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "workflow": "handoff",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "repomix",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "code2prompt",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "qmd",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "context-mode",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "rtk",
+      "runs": 2,
+      "passed": 1,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 0.5,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "quantum",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "wiki",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "folders",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "skills",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "combined",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "handoff",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.27835098091437954,
+      "median_elapsed_increase": 0.07842076232606651,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "repomix",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.39029489159659436,
+      "median_elapsed_increase": 0.21842310764605588,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "code2prompt",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.29413453427556635,
+      "median_elapsed_increase": 0.3279110210834485,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "qmd",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.41489203617654913,
+      "median_elapsed_increase": 0.05880139005763474,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "context-mode",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.21206385760277485,
+      "median_elapsed_increase": 0.2204903643391239,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "rtk",
+      "pairs": 2,
+      "successful_pairs": 1,
+      "token_pairs": 1,
+      "median_token_savings": 0.552073671255964,
+      "median_elapsed_increase": -0.3455861333944236,
+      "pass_rate_difference_pp": 50,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "wiki",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.5381401298389713,
+      "median_elapsed_increase": -0.22374877471567445,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "folders",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.4716709384001463,
+      "median_elapsed_increase": -0.15748777611388648,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "skills",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.2656664742861636,
+      "median_elapsed_increase": -0.09101703821561677,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "combined",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.4295774726770483,
+      "median_elapsed_increase": 0.06208896297160457,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    }
+  ]
+}

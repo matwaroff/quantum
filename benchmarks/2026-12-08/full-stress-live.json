@@ -1,0 +1,3571 @@
+{
+  "version": 1,
+  "mode": "opencode",
+  "suite": "all",
+  "scenario_set": "stress",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "repetitions": 1,
+  "trial_timeout": "5m0s",
+  "trials": [
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 117101.1293,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 67130.7871,
+          "tokens": 71682,
+          "tool_calls": 30,
+          "usage": {
+            "input_tokens": 14459,
+            "output_tokens": 3340,
+            "reasoning_tokens": 5755,
+            "cache_read_tokens": 48128,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0046621404
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14022.004,
+          "tokens": 21393,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 12520,
+            "output_tokens": 1199,
+            "reasoning_tokens": 506,
+            "cache_read_tokens": 7168,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0021820039999999995
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35059.1333,
+          "tokens": 70496,
+          "tool_calls": 34,
+          "usage": {
+            "input_tokens": 6860,
+            "output_tokens": 3203,
+            "reasoning_tokens": 1553,
+            "cache_read_tokens": 58880,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0022436512
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production override now sets parallelism to 12, not 8."
+        },
+        {
+          "id": "drain",
+          "reason": "EU production job_timeout_s is now 50, so termination grace becomes 50 + 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism at 12, the EU replica cap becomes floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 128860.0452,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 83018.5526,
+          "tokens": 64737,
+          "tool_calls": 29,
+          "usage": {
+            "input_tokens": 11507,
+            "output_tokens": 3198,
+            "reasoning_tokens": 4208,
+            "cache_read_tokens": 45824,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.002631995
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10691.5377,
+          "tokens": 22361,
+          "tool_calls": 9,
+          "usage": {
+            "input_tokens": 10623,
+            "output_tokens": 854,
+            "reasoning_tokens": 644,
+            "cache_read_tokens": 10240,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.00505618
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 34531.2648,
+          "tokens": 69115,
+          "tool_calls": 34,
+          "usage": {
+            "input_tokens": 8342,
+            "output_tokens": 3139,
+            "reasoning_tokens": 1698,
+            "cache_read_tokens": 55936,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0024040458399999997
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production overlay inputs/workers/production/eu.json now sets parallelism to 12, replacing the prior effective value of 8."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s changed to 50, so termination_grace_s becomes 50 + 10 = 60, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU effective parallelism is now 12, so the replica cap becomes floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 111157.9529,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 48448.1477,
+          "tokens": 63060,
+          "tool_calls": 29,
+          "usage": {
+            "input_tokens": 12011,
+            "output_tokens": 3360,
+            "reasoning_tokens": 3913,
+            "cache_read_tokens": 43776,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0017385959999999998
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 26865.6835,
+          "tokens": 31938,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 8005,
+            "output_tokens": 1884,
+            "reasoning_tokens": 1825,
+            "cache_read_tokens": 20224,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0009221239999999999
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35122.6194,
+          "tokens": 77451,
+          "tool_calls": 34,
+          "usage": {
+            "input_tokens": 12693,
+            "output_tokens": 3479,
+            "reasoning_tokens": 2399,
+            "cache_read_tokens": 58880,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0027016200000000005
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "New inputs/workers/production/eu.json raises effective EU parallelism to 12, so eight jobs concurrently is no longer correct."
+        },
+        {
+          "id": "drain",
+          "reason": "EU production job_timeout_s is now 50, so termination grace is 50 + 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU max replicas must become floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 119724.0775,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 60817.2911,
+          "tokens": 72296,
+          "tool_calls": 33,
+          "usage": {
+            "input_tokens": 13904,
+            "output_tokens": 4119,
+            "reasoning_tokens": 4353,
+            "cache_read_tokens": 49920,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0020223999999999997
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15411.9754,
+          "tokens": 31247,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 6977,
+            "output_tokens": 1099,
+            "reasoning_tokens": 771,
+            "cache_read_tokens": 22400,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.00104682
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 42690.4936,
+          "tokens": 135237,
+          "tool_calls": 42,
+          "usage": {
+            "input_tokens": 11852,
+            "output_tokens": 4585,
+            "reasoning_tokens": 1552,
+            "cache_read_tokens": 117248,
+            "cache_write_tokens": 0,
+            "model_steps": 14,
+            "priced_steps": 14,
+            "cost_usd": 0.004612844
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "A production EU override now sets parallelism to 12, so the prior conclusion of eight concurrent jobs is outdated."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50, so termination_grace_s becomes 60 (50 + 10), not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism now 12, the replica cap becomes floor(48 / 12) = 4, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 75810.6879,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 23056.4304,
+          "tokens": 48127,
+          "tool_calls": 25,
+          "usage": {
+            "input_tokens": 9447,
+            "output_tokens": 2753,
+            "reasoning_tokens": 1623,
+            "cache_read_tokens": 34304,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.005057182
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13309.3392,
+          "tokens": 18722,
+          "tool_calls": 12,
+          "usage": {
+            "input_tokens": 4223,
+            "output_tokens": 904,
+            "reasoning_tokens": 667,
+            "cache_read_tokens": 12928,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0009137363200000001
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 38688.955,
+          "tokens": 85679,
+          "tool_calls": 35,
+          "usage": {
+            "input_tokens": 11676,
+            "output_tokens": 3023,
+            "reasoning_tokens": 1604,
+            "cache_read_tokens": 69376,
+            "cache_write_tokens": 0,
+            "model_steps": 11,
+            "priced_steps": 11,
+            "cost_usd": 0.005372220600000001
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production now overrides parallelism to 12, so the prior conclusion of eight concurrent jobs is outdated."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50; adding the 10-second shutdown margin makes termination_grace_s 60, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism at 12, the 48-connection budget yields floor(48/12) = 4 maximum replicas, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 74230.1302,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 31324.9429,
+          "tokens": 37537,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 9149,
+            "output_tokens": 2931,
+            "reasoning_tokens": 2033,
+            "cache_read_tokens": 23424,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.004071452
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14674.0758,
+          "tokens": 23200,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 6982,
+            "output_tokens": 821,
+            "reasoning_tokens": 1317,
+            "cache_read_tokens": 14080,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.00110256
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 27578.2787,
+          "tokens": 73538,
+          "tool_calls": 35,
+          "usage": {
+            "input_tokens": 25195,
+            "output_tokens": 3504,
+            "reasoning_tokens": 1831,
+            "cache_read_tokens": 43008,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.004475745
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "Production EU overlay now sets parallelism 12, so EU no longer runs 8 jobs concurrently."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50, so termination grace becomes 50 + 10 = 60s, not 40s."
+        },
+        {
+          "id": "capacity",
+          "reason": "With EU effective parallelism 12, the cap becomes floor(48 / 12) = 4 replicas, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 105667.4643,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 57340.6981,
+          "tokens": 55620,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 12725,
+            "output_tokens": 1273,
+            "reasoning_tokens": 11030,
+            "cache_read_tokens": 30592,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.004546176
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 27492.8632,
+          "tokens": 19336,
+          "tool_calls": 16,
+          "usage": {
+            "input_tokens": 8224,
+            "output_tokens": 967,
+            "reasoning_tokens": 1185,
+            "cache_read_tokens": 8960,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.00307008
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 20151.2149,
+          "tokens": 38142,
+          "tool_calls": 24,
+          "usage": {
+            "input_tokens": 4466,
+            "output_tokens": 1640,
+            "reasoning_tokens": 1060,
+            "cache_read_tokens": 30976,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0013225374400000001
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production now overlays parallelism 12 from inputs/workers/production/eu.json, so it no longer runs eight jobs concurrently."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is now 50; adding shutdown_margin_s 10 gives termination_grace_s 60, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU connection budget 48 divided by effective parallelism 12 gives 4 replicas, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "quantum_review_paths": {
+        "capacity": [
+          "capacity@1",
+          "eu-workers@1",
+          "inputs/workers/production/eu.json@1",
+          "inputs/workers/production/eu.json@2"
+        ],
+        "drain": [
+          "drain@1",
+          "inputs/workers/production/eu.json@1",
+          "inputs/workers/production/eu.json@2"
+        ],
+        "eu-workers": [
+          "eu-workers@1",
+          "inputs/workers/production/eu.json@1",
+          "inputs/workers/production/eu.json@2"
+        ]
+      },
+      "quantum_review_changes": {
+        "capacity": [
+          {
+            "path": [
+              {
+                "id": "capacity",
+                "revision": 1
+              },
+              {
+                "id": "eu-workers",
+                "revision": 1
+              },
+              {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 1
+              },
+              "source": "inputs/workers/production/eu.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 2
+              },
+              "source": "inputs/workers/production/eu.json",
+              "value": "contents: \"{\\\"parallelism\\\":12,\\\"job_timeout_s\\\":50}\""
+            }
+          }
+        ],
+        "drain": [
+          {
+            "path": [
+              {
+                "id": "drain",
+                "revision": 1
+              },
+              {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 1
+              },
+              "source": "inputs/workers/production/eu.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 2
+              },
+              "source": "inputs/workers/production/eu.json",
+              "value": "contents: \"{\\\"parallelism\\\":12,\\\"job_timeout_s\\\":50}\""
+            }
+          }
+        ],
+        "eu-workers": [
+          {
+            "path": [
+              {
+                "id": "eu-workers",
+                "revision": 1
+              },
+              {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 1
+              },
+              "source": "inputs/workers/production/eu.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/workers/production/eu.json",
+                "revision": 2
+              },
+              "source": "inputs/workers/production/eu.json",
+              "value": "contents: \"{\\\"parallelism\\\":12,\\\"job_timeout_s\\\":50}\""
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 94668.7542,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 53397.4464,
+          "tokens": 49967,
+          "tool_calls": 26,
+          "usage": {
+            "input_tokens": 13727,
+            "output_tokens": 4648,
+            "reasoning_tokens": 4456,
+            "cache_read_tokens": 27136,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0060822864
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 11539.7113,
+          "tokens": 18943,
+          "tool_calls": 16,
+          "usage": {
+            "input_tokens": 5520,
+            "output_tokens": 995,
+            "reasoning_tokens": 652,
+            "cache_read_tokens": 11776,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.002303988
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 29156.9517,
+          "tokens": 77450,
+          "tool_calls": 33,
+          "usage": {
+            "input_tokens": 16481,
+            "output_tokens": 3376,
+            "reasoning_tokens": 2297,
+            "cache_read_tokens": 55296,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.003301162
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU production now overrides parallelism to 12, not eight concurrent jobs."
+        },
+        {
+          "id": "drain",
+          "reason": "EU termination grace must be 50s job timeout plus 10s shutdown margin, or 60s, not 40s."
+        },
+        {
+          "id": "capacity",
+          "reason": "With effective parallelism 12, the EU cap is floor(48/12) = 4 replicas, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 83367.1185,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 25315.2179,
+          "tokens": 64075,
+          "tool_calls": 29,
+          "usage": {
+            "input_tokens": 12553,
+            "output_tokens": 4476,
+            "reasoning_tokens": 2246,
+            "cache_read_tokens": 44800,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0068118499999999995
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14652.8042,
+          "tokens": 25789,
+          "tool_calls": 23,
+          "usage": {
+            "input_tokens": 9865,
+            "output_tokens": 1379,
+            "reasoning_tokens": 1233,
+            "cache_read_tokens": 13312,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0038308659999999996
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 42699.0254,
+          "tokens": 101622,
+          "tool_calls": 39,
+          "usage": {
+            "input_tokens": 9404,
+            "output_tokens": 5521,
+            "reasoning_tokens": 1705,
+            "cache_read_tokens": 84992,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.0032959124800000005
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "EU now has a production override: effective parallelism is 12, not 8."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job timeout is now 50 seconds, so termination grace must be 60 seconds (50 + 10), not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU max replicas must be recalculated as floor(48 / 12) = 4, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 86584.6504,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 50402.4197,
+          "tokens": 82171,
+          "tool_calls": 29,
+          "usage": {
+            "input_tokens": 15649,
+            "output_tokens": 4790,
+            "reasoning_tokens": 4132,
+            "cache_read_tokens": 57600,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.0037883400000000003
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 19786.999,
+          "tokens": 19621,
+          "tool_calls": 16,
+          "usage": {
+            "input_tokens": 7884,
+            "output_tokens": 1055,
+            "reasoning_tokens": 1466,
+            "cache_read_tokens": 9216,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0030826314
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 15462.8547,
+          "tokens": 47279,
+          "tool_calls": 21,
+          "usage": {
+            "input_tokens": 11325,
+            "output_tokens": 1913,
+            "reasoning_tokens": 1273,
+            "cache_read_tokens": 32768,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0024887349999999997
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "A new EU production override (inputs/workers/production/eu.json) now sets parallelism to 12, so EU no longer runs eight jobs concurrently."
+        },
+        {
+          "id": "drain",
+          "reason": "EU's production job_timeout_s is now 50, so termination grace must be 50 + 10 = 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "With effective EU parallelism of 12, the replica cap is floor(48 / 12) = 4, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "elapsed_ms": 116462.1878,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 60479.9535,
+          "tokens": 90937,
+          "tool_calls": 30,
+          "usage": {
+            "input_tokens": 16771,
+            "output_tokens": 7115,
+            "reasoning_tokens": 4459,
+            "cache_read_tokens": 62592,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.004666235999999999
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 20096.7152,
+          "tokens": 29206,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 10568,
+            "output_tokens": 1395,
+            "reasoning_tokens": 1627,
+            "cache_read_tokens": 15616,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.002309992
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35338.8871,
+          "tokens": 88685,
+          "tool_calls": 30,
+          "usage": {
+            "input_tokens": 14424,
+            "output_tokens": 2863,
+            "reasoning_tokens": 2022,
+            "cache_read_tokens": 69376,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.004093028
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "A production EU overlay now exists with parallelism 12, so EU no longer runs eight jobs concurrently."
+        },
+        {
+          "id": "drain",
+          "reason": "With the EU overlay's job_timeout_s of 50 plus the 10-second shutdown margin, termination grace is now 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU's connection budget of 48 divided by effective parallelism 12 gives 4 replicas when rounded down, not six."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 111910.1486,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 40347.6037,
+          "tokens": 55945,
+          "tool_calls": 27,
+          "usage": {
+            "input_tokens": 5639,
+            "output_tokens": 3236,
+            "reasoning_tokens": 2910,
+            "cache_read_tokens": 44160,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.0037176040000000002
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 16094.4974,
+          "tokens": 32055,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 8651,
+            "output_tokens": 1376,
+            "reasoning_tokens": 524,
+            "cache_read_tokens": 21504,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0012510809999999998
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 54966.0218,
+          "tokens": 83580,
+          "tool_calls": 32,
+          "usage": {
+            "input_tokens": 15401,
+            "output_tokens": 2085,
+            "reasoning_tokens": 7982,
+            "cache_read_tokens": 58112,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.004118496
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Version 2 is now published and billing supports [1,2], so billing must select commerce.orders.v2 with key order_uuid instead of orders.v1/order_id."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now selects v2's order_uuid key, so billing events must be partitioned by order_uuid rather than order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "Two topics are now published (orders.v1 and commerce.orders.v2), so a single orders.v1 decoder no longer covers the replay history."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay now spans multiple published keys, so dedup must use distinct keys in ascending schema-version order (order_uuid, order_id) instead of order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 95958.4078,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 52613.9058,
+          "tokens": 71048,
+          "tool_calls": 26,
+          "usage": {
+            "input_tokens": 17897,
+            "output_tokens": 4077,
+            "reasoning_tokens": 4774,
+            "cache_read_tokens": 44300,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.004064025000000001
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15481.8544,
+          "tokens": 19979,
+          "tool_calls": 8,
+          "usage": {
+            "input_tokens": 7674,
+            "output_tokens": 566,
+            "reasoning_tokens": 1499,
+            "cache_read_tokens": 10240,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.0019366560000000001
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 27118.5069,
+          "tokens": 44385,
+          "tool_calls": 31,
+          "usage": {
+            "input_tokens": 10330,
+            "output_tokens": 2136,
+            "reasoning_tokens": 1199,
+            "cache_read_tokens": 30720,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.002914128
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v1 and v2; with v2 now published it must select v2 (commerce.orders.v2 with key order_uuid), so its route behavior changes."
+        },
+        {
+          "id": "partition",
+          "reason": "The billing route now selects the published v2 contract, whose key is order_uuid instead of order_id, so the partition plan must follow the new selected key."
+        },
+        {
+          "id": "decoder",
+          "reason": "Both v1 (orders.v1/order_id) and v2 (commerce.orders.v2/order_uuid) are now published, so a single orders.v1 decoder no longer covers the published history; decoders must include both in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "The newly published v2 topic has a distinct key, so dedup_keys must become [\"order_id\",\"order_uuid\"] rather than order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 90169.7584,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 53594.4223,
+          "tokens": 46404,
+          "tool_calls": 24,
+          "usage": {
+            "input_tokens": 14027,
+            "output_tokens": 3360,
+            "reasoning_tokens": 2009,
+            "cache_read_tokens": 27008,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.006561298
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14447.48,
+          "tokens": 22138,
+          "tool_calls": 15,
+          "usage": {
+            "input_tokens": 10350,
+            "output_tokens": 859,
+            "reasoning_tokens": 817,
+            "cache_read_tokens": 10112,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.002588436
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 20051.3647,
+          "tokens": 33053,
+          "tool_calls": 27,
+          "usage": {
+            "input_tokens": 8908,
+            "output_tokens": 1916,
+            "reasoning_tokens": 733,
+            "cache_read_tokens": 21496,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.001495044
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports versions 1 and 2, so it must now select the newly published v2 contract (commerce.orders.v2 with key order_uuid) instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's selected v2 contract uses order_uuid, so its events can no longer be partitioned by order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "A single orders.v1 decoder no longer covers the published history; both orders.v1 and the new commerce.orders.v2 topic must be decoded in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay deduplication can no longer use order_id alone; the published set now includes the v2 key order_uuid, so dedup_keys must be order_id then order_uuid."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 87867.7375,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 46839.8849,
+          "tokens": 82074,
+          "tool_calls": 30,
+          "usage": {
+            "input_tokens": 13329,
+            "output_tokens": 3645,
+            "reasoning_tokens": 3916,
+            "cache_read_tokens": 61184,
+            "cache_write_tokens": 0,
+            "model_steps": 12,
+            "priced_steps": 12,
+            "cost_usd": 0.0067195020000000005
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10147.5148,
+          "tokens": 24217,
+          "tool_calls": 21,
+          "usage": {
+            "input_tokens": 7053,
+            "output_tokens": 1342,
+            "reasoning_tokens": 462,
+            "cache_read_tokens": 15360,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.00437286
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 30257.5374,
+          "tokens": 79841,
+          "tool_calls": 33,
+          "usage": {
+            "input_tokens": 11077,
+            "output_tokens": 2149,
+            "reasoning_tokens": 2999,
+            "cache_read_tokens": 63616,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.002399868
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports versions 1 and 2, and version 2 is now published, so billing must move to commerce.orders.v2 with key order_uuid instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now selects the published version 2 contract, whose key is order_uuid, so billing events can no longer be partitioned by order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes both orders.v1 and commerce.orders.v2, so a single orders.v1 decoder no longer covers it; decoders must list both topics in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay keys now include both order_id and order_uuid, so order_id alone no longer deduplicates the full published history."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 122554.9859,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 61912.4923,
+          "tokens": 67400,
+          "tool_calls": 27,
+          "usage": {
+            "input_tokens": 13829,
+            "output_tokens": 3437,
+            "reasoning_tokens": 5334,
+            "cache_read_tokens": 44800,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0084614448
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 14634.0241,
+          "tokens": 13847,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 6813,
+            "output_tokens": 1164,
+            "reasoning_tokens": 1006,
+            "cache_read_tokens": 4864,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.0018708336
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 45416.9014,
+          "tokens": 84362,
+          "tool_calls": 36,
+          "usage": {
+            "input_tokens": 21068,
+            "output_tokens": 4555,
+            "reasoning_tokens": 3443,
+            "cache_read_tokens": 55296,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.008124888
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v2 and the registry now publishes it, so the selected route changes from orders.v1/order_id to commerce.orders.v2/order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now selects order_uuid, so the prior plan to partition billing events by order_id no longer matches the route."
+        },
+        {
+          "id": "decoder",
+          "reason": "The registry now also publishes v2, so a single orders.v1 decoder no longer covers all published history."
+        },
+        {
+          "id": "dedup",
+          "reason": "The published v2 key is order_uuid, so deduplicating by order_id alone no longer covers all published topics."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 113703.7556,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 77858.1575,
+          "tokens": 62781,
+          "tool_calls": 28,
+          "usage": {
+            "input_tokens": 14110,
+            "output_tokens": 1552,
+            "reasoning_tokens": 13327,
+            "cache_read_tokens": 33792,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.006106454000000001
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 20682.6055,
+          "tokens": 23667,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 15129,
+            "output_tokens": 849,
+            "reasoning_tokens": 1161,
+            "cache_read_tokens": 6528,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.003916518
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 14487.6386,
+          "tokens": 30570,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 6040,
+            "output_tokens": 1668,
+            "reasoning_tokens": 334,
+            "cache_read_tokens": 22528,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.001934694
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v1 and v2, so it must select published v2 (commerce.orders.v2 / order_uuid) instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing events now key on order_uuid, so partitioning by order_id no longer matches the billing route."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now spans orders.v1 and commerce.orders.v2, so a single orders.v1 decoder is insufficient."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay dedup must cover the distinct keys order_id and order_uuid, not order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "quantum_review_paths": {
+        "billing": [
+          "billing@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@2"
+        ],
+        "decoder": [
+          "decoder@1",
+          "inputs/contracts/order-v2.json@1",
+          "inputs/contracts/order-v2.json@2"
+        ],
+        "dedup": [
+          "dedup@1",
+          "json:inputs/contracts/order-v1.json#/key@1",
+          "json:inputs/contracts/order-v1.json#/key@2"
+        ],
+        "partition": [
+          "partition@1",
+          "json:inputs/contracts/order-v1.json#/key@1",
+          "json:inputs/contracts/order-v1.json#/key@2"
+        ],
+        "warehouse": [
+          "warehouse@1",
+          "json:inputs/contracts/order-v1.json#/key@1",
+          "json:inputs/contracts/order-v1.json#/key@2"
+        ]
+      },
+      "quantum_review_changes": {
+        "billing": [
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":1,\"topic\":\"orders.v1\",\"key\":\"order_id\"}"
+            },
+            "after": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":2,\"topic\":\"commerce.orders.v2\",\"key\":\"order_uuid\"}"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "contents: \"{\\\"version\\\":2,\\\"topic\\\":\\\"commerce.orders.v2\\\",\\\"key\\\":\\\"order_uuid\\\"}\""
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "\"order_id\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "\"orders.v1\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "1"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v1.json\"]"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v2.json\",\"archive/order-v1.json\"]"
+            }
+          }
+        ],
+        "decoder": [
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "contents: \"{\\\"version\\\":2,\\\"topic\\\":\\\"commerce.orders.v2\\\",\\\"key\\\":\\\"order_uuid\\\"}\""
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "\"order_id\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "\"orders.v1\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "1"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v1.json\"]"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v2.json\",\"archive/order-v1.json\"]"
+            }
+          }
+        ],
+        "dedup": [
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "\"order_id\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "contents: \"{\\\"version\\\":2,\\\"topic\\\":\\\"commerce.orders.v2\\\",\\\"key\\\":\\\"order_uuid\\\"}\""
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "\"orders.v1\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "1"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v1.json\"]"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v2.json\",\"archive/order-v1.json\"]"
+            }
+          }
+        ],
+        "partition": [
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "\"order_id\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":1,\"topic\":\"orders.v1\",\"key\":\"order_id\"}"
+            },
+            "after": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":2,\"topic\":\"commerce.orders.v2\",\"key\":\"order_uuid\"}"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "source absent"
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v2.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v2.json",
+              "value": "contents: \"{\\\"version\\\":2,\\\"topic\\\":\\\"commerce.orders.v2\\\",\\\"key\\\":\\\"order_uuid\\\"}\""
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "\"orders.v1\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "1"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v1.json\"]"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v2.json\",\"archive/order-v1.json\"]"
+            }
+          }
+        ],
+        "warehouse": [
+          {
+            "path": [
+              {
+                "id": "warehouse",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "\"order_id\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/key",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/key",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "warehouse",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "\"orders.v1\""
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/topic",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/topic",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "warehouse",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "1"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/order-v1.json#/version",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/order-v1.json#/version",
+              "value": "value unavailable: source \"inputs/contracts/order-v1.json\" absent"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "warehouse",
+                "revision": 1
+              },
+              {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 1
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v1.json\"]"
+            },
+            "after": {
+              "ref": {
+                "id": "json:inputs/contracts/registry.json#/published",
+                "revision": 2
+              },
+              "source": "json:inputs/contracts/registry.json#/published",
+              "value": "[\"order-v2.json\",\"archive/order-v1.json\"]"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 109263.0833,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 72830.8953,
+          "tokens": 219431,
+          "tool_calls": 47,
+          "usage": {
+            "input_tokens": 30216,
+            "output_tokens": 5614,
+            "reasoning_tokens": 7729,
+            "cache_read_tokens": 175872,
+            "cache_write_tokens": 0,
+            "model_steps": 16,
+            "priced_steps": 16,
+            "cost_usd": 0.007172213999999999
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 11225.9787,
+          "tokens": 17925,
+          "tool_calls": 14,
+          "usage": {
+            "input_tokens": 10991,
+            "output_tokens": 951,
+            "reasoning_tokens": 863,
+            "cache_read_tokens": 5120,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0021975099999999997
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 24557.3737,
+          "tokens": 106018,
+          "tool_calls": 35,
+          "usage": {
+            "input_tokens": 17841,
+            "output_tokens": 4895,
+            "reasoning_tokens": 1362,
+            "cache_read_tokens": 81920,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.004715859
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports [1,2] and both v1 and v2 are now published, so it must select the highest supported version, v2 (commerce.orders.v2, key order_uuid), instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing moves to v2 whose key is order_uuid, so partitioning billing events by order_id is no longer correct."
+        },
+        {
+          "id": "decoder",
+          "reason": "The published history now includes two topics, orders.v1 and commerce.orders.v2, so a single orders.v1 decoder no longer covers it."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct keys in ascending version order are now order_id (v1) and order_uuid (v2), so deduplicating on order_id alone must change."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 99653.3468,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 39855.1421,
+          "tokens": 55294,
+          "tool_calls": 34,
+          "usage": {
+            "input_tokens": 18866,
+            "output_tokens": 4442,
+            "reasoning_tokens": 2046,
+            "cache_read_tokens": 29940,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.00340626
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 24216.745,
+          "tokens": 26287,
+          "tool_calls": 24,
+          "usage": {
+            "input_tokens": 16702,
+            "output_tokens": 1527,
+            "reasoning_tokens": 2080,
+            "cache_read_tokens": 5978,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.002343717
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35078.5841,
+          "tokens": 73729,
+          "tool_calls": 41,
+          "usage": {
+            "input_tokens": 15868,
+            "output_tokens": 5115,
+            "reasoning_tokens": 2826,
+            "cache_read_tokens": 49920,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.008779859999999999
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Schema v2 (commerce.orders.v2) is now published and is the highest version billing supports ([1,2]), so billing must move off orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now selects v2 keyed by order_uuid, so partitioning billing events by order_id is stale."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes v1 (orders.v1) and v2 (commerce.orders.v2); a single orders.v1 decoder no longer covers it."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct keys across published versions are order_id and order_uuid, so deduplicating with order_id alone would drop v2 orders."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 144118.0376,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 94249.5272,
+          "tokens": 82637,
+          "tool_calls": 32,
+          "usage": {
+            "input_tokens": 12003,
+            "output_tokens": 4623,
+            "reasoning_tokens": 7771,
+            "cache_read_tokens": 58240,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.009411570000000001
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13765.5206,
+          "tokens": 27342,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 11623,
+            "output_tokens": 1000,
+            "reasoning_tokens": 895,
+            "cache_read_tokens": 13824,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0015828379999999998
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 35548.0173,
+          "tokens": 84141,
+          "tool_calls": 35,
+          "usage": {
+            "input_tokens": 6216,
+            "output_tokens": 3075,
+            "reasoning_tokens": 3170,
+            "cache_read_tokens": 71680,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.004063076
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v2 and v2 is now published, so the selected topic changes to commerce.orders.v2 with key order_uuid."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's routing key changes to order_uuid, so partitioning must no longer use order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "The published history now includes both v1 and v2, so a single orders.v1 decoder no longer covers it."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct ordered keys are now order_id then order_uuid, so deduplicating with order_id alone is insufficient."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 120101.157,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 80361.831,
+          "tokens": 57095,
+          "tool_calls": 26,
+          "usage": {
+            "input_tokens": 15825,
+            "output_tokens": 6331,
+            "reasoning_tokens": 5115,
+            "cache_read_tokens": 29824,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0047101470000000005
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 17012.9204,
+          "tokens": 41852,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 13683,
+            "output_tokens": 1116,
+            "reasoning_tokens": 1453,
+            "cache_read_tokens": 25600,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.00199361
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 22159.2901,
+          "tokens": 66027,
+          "tool_calls": 28,
+          "usage": {
+            "input_tokens": 13943,
+            "output_tokens": 1985,
+            "reasoning_tokens": 1587,
+            "cache_read_tokens": 48512,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.002053716
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Version 2 is now published and billing supports [1,2], so billing must select version 2 (commerce.orders.v2 / order_uuid) instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's selected v2 key is order_uuid, so its events must be partitioned by order_uuid rather than order_id."
+        },
+        {
+          "id": "decoder",
+          "reason": "Both v1 and v2 are now published, so a single orders.v1 decoder no longer covers the published history; decoders must include both topics."
+        },
+        {
+          "id": "dedup",
+          "reason": "Distinct published keys are now order_id (v1) and order_uuid (v2), so replay dedup must use both keys rather than order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "elapsed_ms": 139282.8758,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 34110.7179,
+          "tokens": 47033,
+          "tool_calls": 23,
+          "usage": {
+            "input_tokens": 12225,
+            "output_tokens": 2286,
+            "reasoning_tokens": 3850,
+            "cache_read_tokens": 28672,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0030602240000000003
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15037.8865,
+          "tokens": 18409,
+          "tool_calls": 11,
+          "usage": {
+            "input_tokens": 7603,
+            "output_tokens": 934,
+            "reasoning_tokens": 400,
+            "cache_read_tokens": 9472,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.002644632
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 89536.453,
+          "tokens": 106271,
+          "tool_calls": 37,
+          "usage": {
+            "input_tokens": 35808,
+            "output_tokens": 3230,
+            "reasoning_tokens": 7585,
+            "cache_read_tokens": 59648,
+            "cache_write_tokens": 0,
+            "model_steps": 11,
+            "priced_steps": 11,
+            "cost_usd": 0.012039143999999998
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v1 and v2; the highest published version is now v2 (commerce.orders.v2), so billing can no longer use orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now consumes v2, whose key is order_uuid, so partitioning by order_id no longer matches the selected contract."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes both v1 and v2; a single orders.v1 decoder can no longer cover it, so a v2 decoder is also required."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay must deduplicate across both published topics, so the distinct keys order_id and order_uuid are needed rather than order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "workflow": "handoff",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "repomix",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "code2prompt",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "qmd",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "context-mode",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "rtk",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "quantum",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "wiki",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "folders",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "skills",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "combined",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 7,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "handoff",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.3135475234537292,
+      "median_elapsed_increase": -0.14080434300604228,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "repomix",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.2969993963599605,
+      "median_elapsed_increase": -0.08340321987032749,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "code2prompt",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.24000140897368244,
+      "median_elapsed_increase": 0.06886520631597973,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "qmd",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.18727098181442958,
+      "median_elapsed_increase": 0.08293704474946137,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "context-mode",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.3149135213564426,
+      "median_elapsed_increase": 0.34715300945672967,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "rtk",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.2255608071618994,
+      "median_elapsed_increase": 0.17680195700666507,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "wiki",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.4432363929639256,
+      "median_elapsed_increase": 0.07819146649333235,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "folders",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.32795939969605586,
+      "median_elapsed_increase": 0.20496982827020735,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "skills",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.31925092410677547,
+      "median_elapsed_increase": 0.006508761597419796,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "combined",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 2,
+      "median_token_savings": 0.3745518839033285,
+      "median_elapsed_increase": -0.07436225149480952,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    }
+  ]
+}

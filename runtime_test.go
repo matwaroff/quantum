@@ -65,10 +65,42 @@ func TestReviewAndRepair(t *testing.T) {
 	if len(got.Review) != 1 || !slices.Equal(got.Review[0].Path, []quantum.Ref{rollout, expiry}) || got.Review[0].Replacement != fixed {
 		t.Fatal(got.Review)
 	}
+	if changes := got.Review[0].Changes; len(changes) != 2 || changes[0].After.Ref != fixed ||
+		!slices.Equal(changes[1].Path, []quantum.Ref{rollout, expiry, original}) || changes[1].After.Ref != replacement {
+		t.Fatalf("review after replacing an intermediate decision: %+v", changes)
+	}
 	plan.DependsOn = []quantum.Ref{fixed}
 	record(t, &r, plan)
 	if got := r.Resolve("auth"); len(got.Review) != 0 || len(got.Current) != 4 {
 		t.Fatal(got)
+	}
+}
+
+func TestReviewGroupsSharedAndIndependentEvidence(t *testing.T) {
+	var r quantum.Runtime
+	registry := entry("registry", quantum.Fact)
+	schema := entry("schema", quantum.Fact)
+	registryV1 := record(t, &r, registry)
+	schemaV1 := record(t, &r, schema)
+	billing := record(t, &r, entry("billing", quantum.Decision, registryV1, schemaV1))
+	replay := record(t, &r, entry("replay", quantum.Decision, schemaV1))
+	plan := record(t, &r, entry("migration", quantum.Plan, billing, replay, schemaV1))
+	registry.Source, registry.Text = "config@2", "v1 and v2 published"
+	registryV2 := record(t, &r, registry)
+	schema.Source, schema.Text = "config@2", "v1 archived"
+	schemaV2 := record(t, &r, schema)
+
+	changes := r.Resolve("auth").Review[2].Changes
+	if len(changes) != 2 {
+		t.Fatalf("migration got %d changes, want 2", len(changes))
+	}
+	if !slices.Equal(changes[0].Path, []quantum.Ref{plan, schemaV1}) || changes[0].After.Ref != schemaV2 {
+		t.Fatalf("shared evidence should appear once via its shortest path: %+v", changes[0])
+	}
+	if !slices.Equal(changes[1].Path, []quantum.Ref{plan, billing, registryV1}) ||
+		changes[1].Before.Ref != registryV1 || changes[1].Before.Value != "registry" ||
+		changes[1].After.Ref != registryV2 || changes[1].After.Value != registry.Text || changes[1].After.Source != registry.Source {
+		t.Fatalf("independent evidence missing its before and after values: %+v", changes[1])
 	}
 }
 

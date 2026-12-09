@@ -63,11 +63,11 @@ func knowledgeCommand(command string, args []string, in io.Reader, out io.Writer
 		return errors.New(usage)
 	}
 	name := flags.Arg(0)
-	runtime, err := store.Load(*path)
-	if err != nil {
-		return err
-	}
 	if command == "read" {
+		runtime, err := store.Load(*path)
+		if err != nil {
+			return err
+		}
 		var item quantum.Knowledge
 		if revision == 0 {
 			item, err = runtime.Latest(name)
@@ -79,9 +79,12 @@ func knowledgeCommand(command string, args []string, in io.Reader, out io.Writer
 		}
 		return encoder.Encode(item)
 	}
-	result := runtime.Resolve(name)
+	result, err := store.Resolve(*path, name)
+	if err != nil {
+		return err
+	}
 	if human {
-		return writeReview(out, runtime, result)
+		return writeReview(out, result)
 	}
 	if result.Current == nil {
 		result.Current = []quantum.Knowledge{}
@@ -105,7 +108,7 @@ func recordEntry(path string, in io.Reader) (quantum.Ref, error) {
 	return store.Record(path, *entry)
 }
 
-func writeReview(out io.Writer, runtime *quantum.Runtime, result quantum.Resolution) error {
+func writeReview(out io.Writer, result quantum.Resolution) error {
 	var report strings.Builder
 	if len(result.Current) == 0 {
 		fmt.Fprintln(&report, "No current entries.")
@@ -117,20 +120,28 @@ func writeReview(out io.Writer, runtime *quantum.Runtime, result quantum.Resolut
 		}
 	}
 	if len(result.Review) == 0 {
-		fmt.Fprintln(&report, "No entries need review.")
+		if len(result.Unclassified) == 0 {
+			fmt.Fprintln(&report, "No entries need review.")
+		} else {
+			fmt.Fprintln(&report, "No recorded entries need review.")
+		}
 	}
+	lines := strings.NewReplacer("\r", "\\r", "\n", "\\n", "\t", "\\t", "\x1b", "\\x1b")
 	for _, row := range result.Review {
-		fmt.Fprintln(&report, reviewLine(row))
-		previous, err := runtime.Read(row.Path[len(row.Path)-1])
-		if err != nil {
-			return err
+		for i, change := range row.Changes {
+			if i != 0 {
+				fmt.Fprint(&report, "  ")
+			}
+			fmt.Fprintln(&report, reviewLine(quantum.Review{Path: change.Path, Replacement: change.After.Ref}))
+			fmt.Fprintf(&report, "  Previous [%s] %s\n", lines.Replace(change.Before.Source), lines.Replace(change.Before.Value))
+			fmt.Fprintf(&report, "  Replacement [%s] %s\n", lines.Replace(change.After.Source), lines.Replace(change.After.Value))
 		}
-		replacement, err := runtime.Read(row.Replacement)
-		if err != nil {
-			return err
+	}
+	if len(result.Unclassified) != 0 {
+		fmt.Fprintln(&report, "Unclassified Git additions")
+		for _, path := range result.Unclassified {
+			fmt.Fprintf(&report, "  %q\n", path)
 		}
-		fmt.Fprintf(&report, "  Previous [%s] %s\n", previous.Source, previous.Text)
-		fmt.Fprintf(&report, "  Replacement [%s] %s\n", replacement.Source, replacement.Text)
 	}
 	_, err := io.WriteString(out, report.String())
 	return err

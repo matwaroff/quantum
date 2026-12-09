@@ -24,8 +24,6 @@ var adjacentWorkflows = []workflow{
 	workflows[len(workflows)-1],
 }
 
-var noteQueries = []string{"expiry", "rollout", "cookies"}
-
 type adjacentTools struct {
 	node        string
 	repomix     string
@@ -67,14 +65,19 @@ func loadAdjacentTools(dir string) (adjacentTools, error) {
 
 func (tools adjacentTools) withReviewContext(run adapter) adapter {
 	return func(ctx context.Context, dir string, req request) (response, error) {
-		if req.Phase == "review" && req.Workflow != "quantum" && req.Workflow != "handoff" {
+		if req.Phase == "review" {
+			switch req.Workflow {
+			case "repomix", "code2prompt", "qmd", "context-mode", "rtk":
+			default:
+				return run(ctx, dir, req)
+			}
 			var err error
 			req.ReviewContext, err = tools.reviewContext(ctx, dir, req)
 			if err != nil {
 				return response{}, fmt.Errorf("prepare %s context: %w", req.Workflow, err)
 			}
 			if len(req.ReviewContext) > 12*1024 {
-				return response{}, fmt.Errorf("%s context exceeds the 12 KiB limit for the starter fixtures", req.Workflow)
+				return response{}, fmt.Errorf("%s context exceeds the 12 KiB limit", req.Workflow)
 			}
 		}
 		return run(ctx, dir, req)
@@ -82,15 +85,19 @@ func (tools adjacentTools) withReviewContext(run adapter) adapter {
 }
 
 func (tools adjacentTools) reviewContext(ctx context.Context, dir string, req request) (string, error) {
+	queries := make([]string, 0, len(req.Items))
+	for _, item := range req.Items {
+		queries = append(queries, item.ID)
+	}
 	switch req.Workflow {
 	case "repomix":
 		return adjacentOutput(ctx, dir, tools.node, tools.repomix, "handoff", "--style", "markdown", "--no-gitignore", "--include", "**/*.md", "--stdout", "--quiet")
 	case "code2prompt":
 		return adjacentOutput(ctx, dir, tools.code2prompt, "handoff", "--include", "*.md", "--quiet", "--output-file", "-")
 	case "qmd":
-		return tools.qmdSearch(ctx, dir)
+		return tools.qmdSearch(ctx, dir, queries)
 	case "context-mode":
-		return tools.contextModeSearch(ctx, dir)
+		return tools.contextModeSearch(ctx, dir, queries)
 	case "rtk":
 		return adjacentOutput(ctx, dir, tools.rtk, "git", "diff", req.BeforeCommit, req.AfterCommit, "--", "inputs")
 	default:
@@ -124,7 +131,7 @@ func adjacentOutput(ctx context.Context, dir, program string, args ...string) (s
 	return string(output), nil
 }
 
-func (tools adjacentTools) qmdSearch(ctx context.Context, dir string) (string, error) {
+func (tools adjacentTools) qmdSearch(ctx context.Context, dir string, queries []string) (string, error) {
 	if _, err := adjacentOutput(ctx, dir, tools.node, tools.qmd, "collection", "add", filepath.Join(dir, "handoff"), "--name", "handoff"); err != nil {
 		return "", err
 	}
@@ -134,7 +141,7 @@ func (tools adjacentTools) qmdSearch(ctx context.Context, dir string) (string, e
 	}
 	var results []string
 	seen := make(map[string]bool)
-	for _, query := range noteQueries {
+	for _, query := range queries {
 		output, err := adjacentOutput(ctx, dir, tools.node, tools.qmd, "search", query, "-c", "handoff", "--json", "--full", "-n", "3")
 		if err != nil {
 			return "", err

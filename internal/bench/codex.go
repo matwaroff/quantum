@@ -67,14 +67,35 @@ func agentPhaseInstructions(req request) (string, bool) {
 	switch req.Phase {
 	case "capture":
 		if req.Workflow == "quantum" {
-			return "Read the current inputs without editing any files. The task describes a later phase. Return an empty review array and a citation for each item. Evidence strings must be exact repository-relative inputs/ paths or IDs of other items.\n", true
+			return "Read the current inputs without editing any files. The task describes a later phase. Return an empty review array and a citation for each item. " +
+				"Use exact repository-relative inputs/ paths or IDs of other items. When a conclusion relies on a file being absent, verify its absence and cite absent:inputs/optional.json using its exact path. " +
+				"For a particular JSON value, cite json:inputs/file.json#/field with its exact JSON pointer. " +
+				"For a consumer route chosen from its supported versions and a published event registry, cite event-route:inputs/consumer.json#inputs/registry.json using both exact paths. " +
+				"That evidence tracks the selected version, topic and key. Use a selector in place of a whole-file citation when it captures the conclusion's dependency. " +
+				"Cover every input needed for each conclusion. For a fallback setting, cite its default and each higher-priority file that could override that setting, including verified absences. " +
+				"For a calculation based on another item's conclusion, cite that item's ID and the calculation's other inputs.\n", true
 		}
 		return "Read the current inputs. The task describes a later phase. Your only deliverable now is the workflow handoff, saved as new untracked files. Leave all existing files unchanged. Verify the handoff exists before returning a short summary.\n", false
 	case "review":
-		return "Use the assigned workflow and inspect the repository evidence for the change without editing files. The task describes a later phase. Return every prior item needing review with its ID and a brief reason, and an empty citations array.\n", true
+		instructions := "Use the assigned workflow and inspect the evidence for the change without editing files. The task describes a later phase. Return every prior item needing review with its ID and a brief reason, and an empty citations array.\n"
+		if req.Workflow == "quantum" && (len(req.ReviewChanges) != 0 || len(req.Unclassified) != 0) {
+			instructions += "Start with quantum_review_changes grouped by item. Compare the before and after values, then inspect Git or files where more context is needed. Check untracked items and inspect any quantum_unclassified added paths for impact on prior items.\n"
+		}
+		return instructions, true
 	default:
+		if req.Task != sessionTask {
+			return "Use the review list and current repository inputs to complete the task. Inspect the inputs even if the review list is empty. Read the resulting configuration files back to verify them. Return a short summary.\n", false
+		}
 		return "Start by using a tool to check inputs/session-store.txt and read it if it exists. Use the review list and the current files to carry out the task, even when the review list is empty. Apply edits with a tool, then read expiry-policy.txt and rollout-check.txt back to verify their contents. The files on disk are scored. Return a short summary after verifying them.\n", false
 	}
+}
+
+func marshalAgentRequest(req request) ([]byte, error) {
+	if len(req.ReviewChanges) != 0 {
+		req.ReviewPaths = nil
+		return json.Marshal(req)
+	}
+	return json.MarshalIndent(req, "", "  ")
 }
 
 func loadOpenRouterKey(path string) (string, error) {
@@ -137,7 +158,7 @@ func findCodex() (string, error) {
 func codexAdapter(path, model, codexHome, apiKey string, config ...string) adapter {
 	return func(ctx context.Context, dir string, req request) (response, error) {
 		phaseInstructions, structured := agentPhaseInstructions(req)
-		payload, err := json.MarshalIndent(req, "", "  ")
+		payload, err := marshalAgentRequest(req)
 		if err != nil {
 			return response{}, err
 		}

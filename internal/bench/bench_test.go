@@ -146,11 +146,11 @@ func TestReviewScoring(t *testing.T) {
 }
 
 func TestMissingEvidenceLeavesDependentItemsUntracked(t *testing.T) {
-	paths, untracked, err := resolveQuantum(fixtures()[0], map[string][]string{
+	review, err := resolveQuantum(fixtures()[0], map[string][]string{
 		"rollout": {"expiry"}, "cookies": {cookiePath},
 	})
-	if err != nil || len(paths) != 0 || !slices.Equal(untracked, []string{"expiry", "rollout"}) {
-		t.Fatal(paths, untracked, err)
+	if err != nil || len(review.ReviewPaths) != 0 || !slices.Equal(review.Untracked, []string{"expiry", "rollout"}) {
+		t.Fatal(review, err)
 	}
 }
 
@@ -188,14 +188,21 @@ func TestOpenCodeUsageAndStructuredReview(t *testing.T) {
 	events := strings.Join([]string{
 		`{"type":"text","part":{"text":"Checking the fixture."}}`,
 		`{"type":"tool_use","part":{"state":{"status":"completed"}}}`,
-		`{"type":"step_finish","part":{"tokens":{"input":10,"output":5,"reasoning":2,"cache":{"read":20,"write":3}}}}`,
+		`{"type":"step_finish","part":{"cost":0.001,"tokens":{"input":10,"output":5,"reasoning":2,"cache":{"read":20,"write":3}}}}`,
 		`{"type":"step_finish","part":{"tokens":{"input":5,"output":3,"total":12}}}`,
+		`{"type":"step_finish","part":{"cost":0}}`,
 		`{"type":"text","part":{"text":"` + "```" + `json\n{\"review\":[{\"id\":\"expiry\",\"reason\":\"store changed\"}],\"citations\":[]}\n` + "```" + `"}}`,
 	}, "\n")
 	got, err := parseOpenCode([]byte(events), true)
 	if err != nil || got.Tokens == nil || *got.Tokens != 52 || got.ToolCalls == nil || *got.ToolCalls != 1 ||
 		len(got.Review) != 1 || got.Review[0].ID != "expiry" {
 		t.Fatal(got, err)
+	}
+	usage := got.Usage
+	if usage == nil || usage.ModelSteps != 3 || usage.PricedSteps != 2 || usage.CostUSD == nil || *usage.CostUSD != 0.001 ||
+		usage.InputTokens != 15 || usage.OutputTokens != 8 || usage.ReasoningTokens != 2 ||
+		usage.CacheReadTokens != 20 || usage.CacheWriteTokens != 3 {
+		t.Fatalf("unexpected step accounting: %+v", usage)
 	}
 }
 

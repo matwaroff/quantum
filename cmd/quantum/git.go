@@ -9,17 +9,22 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 
+	"quantum"
 	"quantum/internal/gitevidence"
 	"quantum/internal/store"
 )
 
 const gitUsage = `Usage:
-  quantum git track [-db PATH] [-repo DIR] [-commit REV] SCOPE ID PATH
+  quantum git track [-db PATH] [-repo DIR] [-commit REV] [-absent | -json-pointer POINTER | -event-route REGISTRY] SCOPE ID PATH
   quantum git refresh [-db PATH] [-repo DIR] [-commit REV] SCOPE
 
-The default repository is the current directory. The default commit is HEAD.`
+The default repository is the current directory. The default commit is HEAD.
+Use -absent to track a path with no file at the selected commit.
+Use -json-pointer to track a value inside a JSON file.
+Use -event-route to track the highest compatible contract for a consumer at PATH.`
 
 func gitCommand(args []string, out io.Writer) error {
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "-h" || args[0] == "--help" || args[0] == "help")) {
@@ -35,6 +40,13 @@ func gitCommand(args []string, out io.Writer) error {
 	db := flags.String("db", ".quantum.db", "path to the local database")
 	repo := flags.String("repo", ".", "repository directory")
 	commit := flags.String("commit", "HEAD", "commit or revision to resolve")
+	var absent bool
+	var pointer, registry string
+	if command == "track" {
+		flags.BoolVar(&absent, "absent", false, "track an expected file that is absent at this commit")
+		flags.StringVar(&pointer, "json-pointer", "", "JSON pointer to the selected value")
+		flags.StringVar(&registry, "event-route", "", "repository-relative event registry for a consumer")
+	}
 	if err := flags.Parse(args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			_, err := fmt.Fprintln(out, gitUsage)
@@ -52,6 +64,21 @@ func gitCommand(args []string, out io.Writer) error {
 	if *db == "" || *repo == "" || *commit == "" {
 		return errors.New("database path, repository directory, and revision must be nonempty")
 	}
+	var selection *quantum.GitSelection
+	var selectionCount int
+	flags.Visit(func(option *flag.Flag) {
+		switch option.Name {
+		case "json-pointer":
+			selection = &quantum.GitSelection{Kind: gitevidence.JSONPointer, Argument: pointer}
+			selectionCount++
+		case "event-route":
+			selection = &quantum.GitSelection{Kind: gitevidence.EventRoute, Argument: filepath.ToSlash(registry)}
+			selectionCount++
+		}
+	})
+	if selectionCount > 1 || selection != nil && absent {
+		return errors.New("choose one of -absent, -json-pointer, or -event-route")
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -66,7 +93,7 @@ func gitCommand(args []string, out io.Writer) error {
 		if err != nil {
 			return err
 		}
-		ref, err := store.TrackGit(ctx, *db, scope, flags.Arg(1), path, snapshot)
+		ref, err := store.TrackGit(ctx, *db, scope, flags.Arg(1), path, snapshot, absent, selection)
 		if err != nil {
 			return err
 		}

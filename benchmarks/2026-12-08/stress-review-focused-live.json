@@ -1,0 +1,752 @@
+{
+  "mode": "opencode-review-only",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "trials": [
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 21777.687,
+          "tokens": 22721,
+          "tool_calls": 16
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.5002,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "Production EU overrides the default parallelism of 8 with 12, so the EU process runs 12 jobs concurrently, not 8."
+        },
+        {
+          "id": "drain",
+          "reason": "EU termination_grace_s must be job_timeout_s 50 plus shutdown_margin_s 10, which is 60 seconds, not 40."
+        },
+        {
+          "id": "capacity",
+          "reason": "The EU connection budget of 48 divided by effective parallelism 12 allows floor(48/12) = 4 replicas, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "quantum_unclassified": [
+        "inputs/workers/production/eu.json"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ],
+      "context": "paths-only"
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 12164.8197,
+          "tokens": 12500,
+          "tool_calls": 13
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.2943,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "eu-workers",
+          "reason": "Production EU override sets parallelism to 12, not 8."
+        },
+        {
+          "id": "drain",
+          "reason": "EU job_timeout_s is 50 plus 10s shutdown margin, so termination grace must be 60s, not 40s."
+        },
+        {
+          "id": "capacity",
+          "reason": "EU connection budget 48 divided by effective parallelism 12 gives 4 replicas, not 6."
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "quantum_unclassified": [
+        "inputs/workers/production/eu.json"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ],
+      "context": "grouped-changes"
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10729.4,
+          "tokens": 14789,
+          "tool_calls": 14
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.993,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports v1 and v2, so it must select the highest published version, v2 (commerce.orders.v2 with key order_uuid), replacing the v1 route."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing's partition key changes from order_id to order_uuid because the selected v2 contract uses order_uuid."
+        },
+        {
+          "id": "decoder",
+          "reason": "Replay now covers both published schemas (v1 and v2), so a single orders.v1 decoder is insufficient; decoders must list both topics in ascending version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Deduplication can no longer use order_id alone; distinct replay keys are order_id (v1) and order_uuid (v2) in that order."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "quantum_review_paths": {
+        "billing": [
+          "billing@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@2"
+        ],
+        "decoder": [
+          "decoder@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "dedup": [
+          "dedup@1",
+          "decoder@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "partition": [
+          "partition@1",
+          "billing@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@2"
+        ]
+      },
+      "quantum_review_changes": {
+        "billing": [
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":1,\"topic\":\"orders.v1\",\"key\":\"order_id\"}"
+            },
+            "after": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":2,\"topic\":\"commerce.orders.v2\",\"key\":\"order_uuid\"}"
+            }
+          }
+        ],
+        "decoder": [
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "contents: \"{\\\"version\\\":1,\\\"topic\\\":\\\"orders.v1\\\",\\\"key\\\":\\\"order_id\\\"}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "source removed"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v1.json\\\"]}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v2.json\\\",\\\"archive/order-v1.json\\\"]}\""
+            }
+          }
+        ],
+        "dedup": [
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "contents: \"{\\\"version\\\":1,\\\"topic\\\":\\\"orders.v1\\\",\\\"key\\\":\\\"order_id\\\"}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "source removed"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v1.json\\\"]}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v2.json\\\",\\\"archive/order-v1.json\\\"]}\""
+            }
+          }
+        ],
+        "partition": [
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":1,\"topic\":\"orders.v1\",\"key\":\"order_id\"}"
+            },
+            "after": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":2,\"topic\":\"commerce.orders.v2\",\"key\":\"order_uuid\"}"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ],
+      "context": "grouped-changes"
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 19816.7678,
+          "tokens": 26926,
+          "tool_calls": 16
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 3.4975,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Billing supports versions 1 and 2, so it must select the highest published version (v2: commerce.orders.v2, key order_uuid) instead of orders.v1."
+        },
+        {
+          "id": "partition",
+          "reason": "Billing now consumes v2, whose key is order_uuid, so partitioning its events by order_id must change."
+        },
+        {
+          "id": "decoder",
+          "reason": "Published history now includes both v1 and v2; a single orders.v1 decoder no longer covers it and must list both topics and keys in ascending schema version order."
+        },
+        {
+          "id": "dedup",
+          "reason": "Replay must deduplicate using the distinct keys in schema-version order (order_id, order_uuid), not order_id alone."
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "quantum_review_paths": {
+        "billing": [
+          "billing@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@2"
+        ],
+        "decoder": [
+          "decoder@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "dedup": [
+          "dedup@1",
+          "decoder@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "partition": [
+          "partition@1",
+          "billing@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@1",
+          "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json@2"
+        ]
+      },
+      "quantum_review_changes": {
+        "billing": [
+          {
+            "path": [
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":1,\"topic\":\"orders.v1\",\"key\":\"order_id\"}"
+            },
+            "after": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":2,\"topic\":\"commerce.orders.v2\",\"key\":\"order_uuid\"}"
+            }
+          }
+        ],
+        "decoder": [
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "contents: \"{\\\"version\\\":1,\\\"topic\\\":\\\"orders.v1\\\",\\\"key\\\":\\\"order_id\\\"}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "source removed"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v1.json\\\"]}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v2.json\\\",\\\"archive/order-v1.json\\\"]}\""
+            }
+          }
+        ],
+        "dedup": [
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "contents: \"{\\\"version\\\":1,\\\"topic\\\":\\\"orders.v1\\\",\\\"key\\\":\\\"order_id\\\"}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/order-v1.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/order-v1.json",
+              "value": "source removed"
+            }
+          },
+          {
+            "path": [
+              {
+                "id": "dedup",
+                "revision": 1
+              },
+              {
+                "id": "decoder",
+                "revision": 1
+              },
+              {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v1.json\\\"]}\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "inputs/contracts/registry.json",
+              "value": "contents: \"{\\\"published\\\":[\\\"order-v2.json\\\",\\\"archive/order-v1.json\\\"]}\""
+            }
+          }
+        ],
+        "partition": [
+          {
+            "path": [
+              {
+                "id": "partition",
+                "revision": 1
+              },
+              {
+                "id": "billing",
+                "revision": 1
+              },
+              {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 1
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":1,\"topic\":\"orders.v1\",\"key\":\"order_id\"}"
+            },
+            "after": {
+              "ref": {
+                "id": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+                "revision": 2
+              },
+              "source": "event-route:inputs/consumers/billing.json#inputs/contracts/registry.json",
+              "value": "{\"version\":2,\"topic\":\"commerce.orders.v2\",\"key\":\"order_uuid\"}"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ],
+      "context": "paths-only"
+    }
+  ]
+}

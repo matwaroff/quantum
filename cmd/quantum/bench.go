@@ -22,6 +22,8 @@ func bench(args []string, out, diagnostics io.Writer) error {
 	openCode := flags.String("opencode", "", "run OpenCode through OpenRouter using this executable (uses API credits)")
 	openRouterModel := flags.String("openrouter-model", "", "run through OpenRouter with this model ID (default: "+benchmark.DefaultOpenRouterModel+")")
 	adjacentTools := flags.String("adjacent-tools", "", "run the adjacent-project suite using the tools installed in this directory")
+	scenarioSet := flags.String("scenarios", "starter", "fixture set: starter or stress")
+	allWorkflows := flags.Bool("all-workflows", false, "include all conventional and adjacent workflows (requires -adjacent-tools)")
 	repeat := flags.Int("repeat", 1, "repetitions per scenario and workflow")
 	timeout := flags.Duration("timeout", 5*time.Minute, "time budget for each two-session trial")
 	if err := flags.Parse(args); err != nil {
@@ -43,8 +45,8 @@ func bench(args []string, out, diagnostics io.Writer) error {
 	defer stop()
 	report, err := benchmark.Run(ctx, benchmark.Options{
 		Runner: *runner, CodexModel: *model, OpenRouterModel: *openRouterModel, OpenCode: *openCode,
-		AdjacentTools: *adjacentTools,
-		Repeat:        *repeat, Timeout: *timeout, Progress: diagnostics,
+		AdjacentTools: *adjacentTools, ScenarioSet: *scenarioSet, AllWorkflows: *allWorkflows,
+		Repeat: *repeat, Timeout: *timeout, Progress: diagnostics,
 	})
 	if err != nil {
 		return err

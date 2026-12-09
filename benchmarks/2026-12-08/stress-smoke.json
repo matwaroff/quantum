@@ -1,0 +1,1086 @@
+{
+  "version": 1,
+  "mode": "smoke",
+  "scenario_set": "stress",
+  "repetitions": 1,
+  "trial_timeout": "5m0s",
+  "trials": [
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.0018,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 32.083,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.5084,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "paging",
+          "reason": "Changed evidence: inputs/observability/worker.json"
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 1.628,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.942,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.2452,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "paging",
+          "reason": "Changed evidence: inputs/observability/worker.json"
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.5002,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 32.7379,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.4993,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "paging",
+          "reason": "Changed evidence: inputs/observability/worker.json"
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 3.9983,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 34.0244,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.5007,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "paging",
+          "reason": "Changed evidence: inputs/observability/worker.json"
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.5039,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 42.1197,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.2908,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "paging",
+          "reason": "Changed evidence: inputs/observability/worker.json"
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "regional-worker-rollout",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "3008ecedc00038cf99e139b969113aa0c94cfed8",
+      "after_commit": "27e292db24d3d0500c5a19e5266c50bd27fa4b62",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 2.0134,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "paging",
+          "reason": "paging@1 -\u003e inputs/observability/worker.json@1 -\u003e inputs/observability/worker.json@2"
+        }
+      ],
+      "expected_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "critical_review_ids": [
+        "capacity",
+        "drain",
+        "eu-workers"
+      ],
+      "quantum_review_paths": {
+        "paging": [
+          "paging@1",
+          "inputs/observability/worker.json@1",
+          "inputs/observability/worker.json@2"
+        ]
+      },
+      "checks": [
+        {
+          "path": "deploy/eu/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/us/worker.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-limits.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "deploy/worker-alert.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.5043,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.085,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 2.0004,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "partition",
+          "reason": "Changed evidence: billing"
+        },
+        {
+          "id": "warehouse",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "decoder",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "dedup",
+          "reason": "Changed evidence: decoder"
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.5014,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 30.9487,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 2.0023,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "partition",
+          "reason": "Changed evidence: billing"
+        },
+        {
+          "id": "warehouse",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "decoder",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "dedup",
+          "reason": "Changed evidence: decoder"
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.4997,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 31.4187,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.8296,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "partition",
+          "reason": "Changed evidence: billing"
+        },
+        {
+          "id": "warehouse",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "decoder",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "dedup",
+          "reason": "Changed evidence: decoder"
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 2.5036,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 27.545,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.5138,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "partition",
+          "reason": "Changed evidence: billing"
+        },
+        {
+          "id": "warehouse",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "decoder",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "dedup",
+          "reason": "Changed evidence: decoder"
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 0,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 0.4997,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.4999,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "billing@1 -\u003e inputs/contracts/order-v1.json@1 -\u003e inputs/contracts/order-v1.json@2"
+        },
+        {
+          "id": "partition",
+          "reason": "partition@1 -\u003e inputs/contracts/order-v1.json@1 -\u003e inputs/contracts/order-v1.json@2"
+        },
+        {
+          "id": "warehouse",
+          "reason": "warehouse@1 -\u003e inputs/consumers/warehouse.json@1 -\u003e inputs/consumers/warehouse.json@2"
+        },
+        {
+          "id": "decoder",
+          "reason": "decoder@1 -\u003e inputs/contracts/order-v1.json@1 -\u003e inputs/contracts/order-v1.json@2"
+        },
+        {
+          "id": "dedup",
+          "reason": "dedup@1 -\u003e decoder@1 -\u003e inputs/contracts/order-v1.json@1 -\u003e inputs/contracts/order-v1.json@2"
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "quantum_review_paths": {
+        "billing": [
+          "billing@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "decoder": [
+          "decoder@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "dedup": [
+          "dedup@1",
+          "decoder@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "partition": [
+          "partition@1",
+          "inputs/contracts/order-v1.json@1",
+          "inputs/contracts/order-v1.json@2"
+        ],
+        "warehouse": [
+          "warehouse@1",
+          "inputs/consumers/warehouse.json@1",
+          "inputs/consumers/warehouse.json@2"
+        ]
+      },
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "event-contract-migration",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "c1a607ef30520dd9e14362b461502324d67dbcda",
+      "after_commit": "7ebeb8fc69787dffc9538483ba9e3305069ebe1a",
+      "status": "passed",
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 5.499,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 29.8878,
+          "tokens": null,
+          "tool_calls": null
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 1.0085,
+          "tokens": null,
+          "tool_calls": null
+        }
+      ],
+      "review": [
+        {
+          "id": "billing",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "partition",
+          "reason": "Changed evidence: billing"
+        },
+        {
+          "id": "warehouse",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "decoder",
+          "reason": "Changed evidence: inputs/contracts/registry.json"
+        },
+        {
+          "id": "dedup",
+          "reason": "Changed evidence: decoder"
+        }
+      ],
+      "expected_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "critical_review_ids": [
+        "billing",
+        "decoder",
+        "dedup",
+        "partition"
+      ],
+      "checks": [
+        {
+          "path": "routes/billing.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "routes/warehouse.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/decoder.json",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "replay/retention.json",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "workflow": "handoff",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "critical_misses": 3,
+      "pass_rate": 1,
+      "recall": 0.5714285714285714,
+      "precision": 0.6666666666666666
+    },
+    {
+      "workflow": "wiki",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "critical_misses": 3,
+      "pass_rate": 1,
+      "recall": 0.5714285714285714,
+      "precision": 0.6666666666666666
+    },
+    {
+      "workflow": "folders",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "critical_misses": 3,
+      "pass_rate": 1,
+      "recall": 0.5714285714285714,
+      "precision": 0.6666666666666666
+    },
+    {
+      "workflow": "skills",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "critical_misses": 3,
+      "pass_rate": 1,
+      "recall": 0.5714285714285714,
+      "precision": 0.6666666666666666
+    },
+    {
+      "workflow": "combined",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "critical_misses": 3,
+      "pass_rate": 1,
+      "recall": 0.5714285714285714,
+      "precision": 0.6666666666666666
+    },
+    {
+      "workflow": "quantum",
+      "runs": 2,
+      "passed": 2,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 2,
+      "false_negatives": 3,
+      "critical_misses": 3,
+      "pass_rate": 1,
+      "recall": 0.5714285714285714,
+      "precision": 0.6666666666666666
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "handoff",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "wiki",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "folders",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "skills",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "combined",
+      "pairs": 2,
+      "successful_pairs": 2,
+      "token_pairs": 0,
+      "median_token_savings": null,
+      "median_elapsed_increase": null,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    }
+  ]
+}

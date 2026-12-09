@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"unicode/utf8"
 )
 
 type Kind string
@@ -37,17 +38,39 @@ type Entry struct {
 
 // GitEvidence identifies a file or its absence in a committed snapshot.
 type GitEvidence struct {
-	Repository string `json:"repository"`
-	Path       string `json:"path"`
-	Commit     string `json:"commit"`
-	Blob       string `json:"blob,omitempty"`
-	Deleted    bool   `json:"deleted,omitempty"`
+	Repository string        `json:"repository"`
+	Path       string        `json:"path"`
+	Commit     string        `json:"commit"`
+	Blob       string        `json:"blob,omitempty"`
+	Deleted    bool          `json:"deleted,omitempty"` // True when the snapshot has no file at Path.
+	Selection  *GitSelection `json:"selection,omitempty"`
+	Preview    string        `json:"preview,omitempty"`
+}
+
+// GitSelection specifies a value computed from the commit and records its JSON.
+// An empty Value means the selection was unavailable at that commit.
+type GitSelection struct {
+	Kind     string     `json:"kind"`
+	Argument string     `json:"argument"`
+	Value    string     `json:"value,omitempty"`
+	Inputs   []GitInput `json:"inputs,omitempty"`
+}
+
+// GitInput pins an additional source checked when evaluating a selection.
+type GitInput struct {
+	Path string `json:"path"`
+	Blob string `json:"blob,omitempty"`
 }
 
 func (e Entry) clone() Entry {
 	e.DependsOn = slices.Clone(e.DependsOn)
 	if e.Git != nil {
 		git := *e.Git
+		if git.Selection != nil {
+			selection := *git.Selection
+			selection.Inputs = slices.Clone(selection.Inputs)
+			git.Selection = &selection
+		}
 		e.Git = &git
 	}
 	return e
@@ -66,14 +89,51 @@ func (k Knowledge) clone() Knowledge {
 }
 
 type Review struct {
-	Item        Knowledge `json:"item"`
-	Path        []Ref     `json:"path"`
-	Replacement Ref       `json:"replacement"`
+	Item        Knowledge        `json:"item"`
+	Path        []Ref            `json:"path"`
+	Replacement Ref              `json:"replacement"`
+	Changes     []EvidenceChange `json:"changes"`
+}
+
+type EvidenceChange struct {
+	Path   []Ref            `json:"path"`
+	Before EvidenceRevision `json:"before"`
+	After  EvidenceRevision `json:"after"`
+}
+
+type EvidenceRevision struct {
+	Ref    Ref    `json:"ref"`
+	Source string `json:"source"`
+	Value  string `json:"value"`
+	Blob   string `json:"blob,omitempty"`
+}
+
+func (k Knowledge) evidenceRevision() EvidenceRevision {
+	v := EvidenceRevision{Ref: k.ref(), Source: k.Source, Value: k.Text}
+	if k.Git != nil {
+		v.Blob = k.Git.Blob
+		switch {
+		case k.Git.Selection != nil && k.Git.Selection.Value != "":
+			v.Value = k.Git.Selection.Value
+		case k.Git.Preview != "":
+			v.Value = k.Git.Preview
+		}
+	}
+	const maxBytes = 320
+	if len(v.Value) > maxBytes {
+		end := maxBytes
+		for end > 0 && !utf8.RuneStart(v.Value[end]) {
+			end--
+		}
+		v.Value = v.Value[:end] + "…"
+	}
+	return v
 }
 
 type Resolution struct {
-	Current []Knowledge `json:"current"`
-	Review  []Review    `json:"review"`
+	Current      []Knowledge `json:"current"`
+	Review       []Review    `json:"review"`
+	Unclassified []string    `json:"unclassified,omitempty"`
 }
 
 // Runtime holds an in-memory history. Its zero value is ready for use.
@@ -149,12 +209,9 @@ func (r *Runtime) Record(entry Entry) (Ref, error) {
 		if versions[dep.Revision-1].Scope != entry.Scope {
 			return Ref{}, errors.New("dependencies must share a scope")
 		}
-		path, _, err := r.trace(dep, entry.ID)
+		_, err := r.trace(dep, entry.ID)
 		if err != nil {
 			return Ref{}, err
-		}
-		if path != nil {
-			return Ref{}, fmt.Errorf("stale evidence: %s", dep)
 		}
 	}
 	if len(history) > 0 {
@@ -177,7 +234,16 @@ func sameGit(a, b *GitEvidence) bool {
 	if a == nil || b == nil {
 		return a == b
 	}
-	return *a == *b
+	left, right := *a, *b
+	left.Selection, right.Selection = nil, nil
+	if left != right {
+		return false
+	}
+	x, y := a.Selection, b.Selection
+	if x == nil || y == nil {
+		return x == y
+	}
+	return x.Kind == y.Kind && x.Argument == y.Argument && x.Value == y.Value && slices.Equal(x.Inputs, y.Inputs)
 }
 
 // Resolve returns a consistent snapshot in insertion order within each group.
@@ -191,47 +257,69 @@ func (r *Runtime) Resolve(scope string) Resolution {
 		if item.Scope != scope {
 			continue
 		}
-		path, replacement, _ := r.trace(item.ref(), "")
-		if path == nil {
+		changes, _ := r.trace(item.ref(), "")
+		if len(changes) == 0 {
 			result.Current = append(result.Current, item.clone())
 		} else {
-			result.Review = append(result.Review, Review{item.clone(), path, replacement})
+			result.Review = append(result.Review, Review{
+				Item: item.clone(), Path: slices.Clone(changes[0].Path), Replacement: changes[0].After.Ref, Changes: changes,
+			})
 		}
 	}
 	return result
 }
 
-// trace walks known references breadth first, stopping at the nearest changed
-// revision. During writes, forbidden is the ID whose dependencies are changing.
-func (r *Runtime) trace(start Ref, forbidden string) ([]Ref, Ref, error) {
+// GitFacts returns the latest Git evidence for a scope in recording order.
+func (r *Runtime) GitFacts(scope string) []Knowledge {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	var facts []Knowledge
+	for _, id := range r.order {
+		versions := r.history[id]
+		item := versions[len(versions)-1]
+		if item.Scope == scope && item.Git != nil {
+			facts = append(facts, item.clone())
+		}
+	}
+	return facts
+}
+
+// trace walks the cited versions breadth first. Resolve keeps the shortest path
+// to each superseded revision. Record only needs to find the first blocker.
+func (r *Runtime) trace(start Ref, forbidden string) ([]EvidenceChange, error) {
 	type step struct {
 		ref  Ref
 		from int
 	}
 	queue := []step{{start, -1}}
-	seen := make(map[string]bool)
+	seen := make(map[Ref]bool)
+	var changes []EvidenceChange
 	for i := 0; i < len(queue); i++ {
 		ref := queue[i].ref
 		if ref.ID == forbidden {
-			return nil, Ref{}, fmt.Errorf("dependency cycle through %s", forbidden)
+			return nil, fmt.Errorf("dependency cycle through %s", forbidden)
 		}
+		if seen[ref] {
+			continue
+		}
+		seen[ref] = true
 		history := r.history[ref.ID]
+		cited := history[ref.Revision-1]
 		latest := history[len(history)-1]
 		if latest.Revision != ref.Revision {
+			if forbidden != "" {
+				return nil, fmt.Errorf("stale evidence: %s", start)
+			}
 			var path []Ref
 			for j := i; j >= 0; j = queue[j].from {
 				path = append(path, queue[j].ref)
 			}
 			slices.Reverse(path)
-			return path, latest.ref(), nil
+			changes = append(changes, EvidenceChange{path, cited.evidenceRevision(), latest.evidenceRevision()})
 		}
-		if seen[ref.ID] {
-			continue
-		}
-		seen[ref.ID] = true
-		for _, dep := range latest.DependsOn {
+		for _, dep := range cited.DependsOn {
 			queue = append(queue, step{dep, i})
 		}
 	}
-	return nil, Ref{}, nil
+	return changes, nil
 }

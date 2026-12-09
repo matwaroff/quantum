@@ -4,12 +4,15 @@ package gitevidence
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 type Snapshot struct {
@@ -58,6 +61,63 @@ func (s Snapshot) Blob(ctx context.Context, path string) (string, error) {
 		return "", nil
 	}
 	return string(fields[2]), nil
+}
+
+func (s Snapshot) ReadBlob(ctx context.Context, blob string) ([]byte, error) {
+	return git(ctx, s.Repository, "cat-file", "blob", blob)
+}
+
+// PreviewBlob shows small text values inline. Larger and binary files retain their blob reference.
+func (s Snapshot) PreviewBlob(ctx context.Context, blob string) (string, error) {
+	size, err := git(ctx, s.Repository, "cat-file", "-s", blob)
+	if err != nil {
+		return "", err
+	}
+	length, err := strconv.ParseInt(strings.TrimSpace(string(size)), 10, 64)
+	if err != nil {
+		return "", fmt.Errorf("read size of Git blob %s: %w", blob, err)
+	}
+	if length > 320 {
+		return "", nil
+	}
+	data, err := s.ReadBlob(ctx, blob)
+	if err != nil {
+		return "", err
+	}
+	if !utf8.Valid(data) || bytes.ContainsRune(data, 0) {
+		return "", nil
+	}
+	var compact bytes.Buffer
+	if json.Compact(&compact, data) == nil {
+		return compact.String(), nil
+	}
+	return strings.TrimSpace(string(data)), nil
+}
+
+// ChangedPaths reports added and removed paths between two committed trees.
+func (s Snapshot) ChangedPaths(ctx context.Context, previous string) (added, removed []string, err error) {
+	if previous == s.Commit {
+		return nil, nil, nil
+	}
+	output, err := git(ctx, s.Repository, "diff", "--name-status", "-z", "--no-renames", "--diff-filter=AD", previous, s.Commit, "--")
+	if err != nil || len(output) == 0 {
+		return nil, nil, err
+	}
+	fields := bytes.Split(output, []byte{0})
+	if len(fields)%2 != 1 || len(fields[len(fields)-1]) != 0 {
+		return nil, nil, fmt.Errorf("unexpected Git path changes at %s", s.Commit)
+	}
+	for i := 0; i < len(fields)-1; i += 2 {
+		switch string(fields[i]) {
+		case "A":
+			added = append(added, string(fields[i+1]))
+		case "D":
+			removed = append(removed, string(fields[i+1]))
+		default:
+			return nil, nil, fmt.Errorf("unexpected Git path status %q", fields[i])
+		}
+	}
+	return added, removed, nil
 }
 
 func (s Snapshot) RequireDescendant(ctx context.Context, previous string) error {

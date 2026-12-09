@@ -28,7 +28,7 @@ func openCodeAdapter(path, model, home, apiKey string) adapter {
 			return response{}, err
 		}
 
-		payload, err := json.MarshalIndent(req, "", "  ")
+		payload, err := marshalAgentRequest(req)
 		if err != nil {
 			return response{}, err
 		}
@@ -84,15 +84,19 @@ func openCodeConfig(req request) []byte {
 	case "capture":
 		if req.Workflow != "quantum" {
 			rules = append(rules, rule{"edit", "*", "allow"},
-				rule{"edit", ".git/*", "deny"}, rule{"edit", "inputs/*", "deny"},
-				rule{"edit", expiryPath, "deny"}, rule{"edit", rolloutPath, "deny"}, rule{"edit", policyPath, "deny"})
+				rule{"edit", ".git/*", "deny"}, rule{"edit", "inputs/*", "deny"})
+			for _, path := range req.protected {
+				rules = append(rules, rule{"edit", path, "deny"})
+			}
 		}
 	case "review":
 		if req.Workflow != "rtk" {
 			rules = append(rules, rule{"shell", "git diff " + req.BeforeCommit + " " + req.AfterCommit + " -- inputs", "allow"})
 		}
 	case "implement":
-		rules = append(rules, rule{"edit", expiryPath, "allow"}, rule{"edit", rolloutPath, "allow"})
+		for _, path := range req.writable {
+			rules = append(rules, rule{"edit", path, "allow"})
+		}
 	}
 	config, _ := json.Marshal(struct {
 		Permissions []rule `json:"permissions"`
@@ -120,6 +124,7 @@ func parseOpenCode(output []byte, structured bool) (response, error) {
 			}
 			Part struct {
 				Text   string
+				Cost   *float64
 				Tokens *struct {
 					Total     *int64
 					Input     int64
@@ -153,7 +158,24 @@ func parseOpenCode(output []byte, structured bool) (response, error) {
 				calls++
 			}
 		case "step_finish":
+			if result.Usage == nil {
+				result.Usage = &phaseUsage{}
+			}
+			phase := result.Usage
+			phase.ModelSteps++
+			if cost := event.Part.Cost; cost != nil && *cost >= 0 {
+				phase.PricedSteps++
+				if phase.CostUSD == nil {
+					phase.CostUSD = new(float64)
+				}
+				*phase.CostUSD += *cost
+			}
 			if usage := event.Part.Tokens; usage != nil {
+				phase.InputTokens += usage.Input
+				phase.OutputTokens += usage.Output
+				phase.ReasoningTokens += usage.Reasoning
+				phase.CacheReadTokens += usage.Cache.Read
+				phase.CacheWriteTokens += usage.Cache.Write
 				total := usage.Input + usage.Cache.Read + usage.Cache.Write + usage.Output + usage.Reasoning
 				if usage.Total != nil {
 					total = *usage.Total

@@ -128,6 +128,11 @@ func TestGitEvidenceCLI(t *testing.T) {
 		got.Review[0].Replacement != newStoreRef || got.Review[1].Replacement != newStoreRef {
 		t.Fatalf("review after change: %+v", got.Review)
 	}
+	change := resolve().Review[0].Changes[0]
+	if change.Before.Ref != storeRef || change.Before.Value != "Redis" || change.Before.Blob == "" ||
+		change.After.Ref != newStoreRef || change.After.Value != "PostgreSQL" || change.After.Blob == "" {
+		t.Fatalf("review evidence before and after: %+v", change)
+	}
 	old := read("-rev", "1", "store")
 	if old.Git == nil || old.Git.Commit != before || old.Git.Blob != git("rev-parse", before+":"+storePath) || old.Git.Path != storePath {
 		t.Fatalf("historical evidence: %+v", old.Git)
@@ -150,6 +155,206 @@ func TestGitEvidenceCLI(t *testing.T) {
 	if got := call("", "resolve", "-db", db, "-human", "auth"); !bytes.Contains(got, []byte(`Git file "`+storePath+`" was deleted`)) {
 		t.Fatalf("missing deletion in review:\n%s", got)
 	}
+
+	t.Run("absent override", func(t *testing.T) {
+		const euPath = "inputs/eu[override].json"
+		const usPath = "inputs/us[override].json"
+		write(euPath, "{}\n")
+		if _, err := execQuantum(executable, "", gitArgs("track", "workers", "eu-override", euPath)...); err == nil || !strings.Contains(err.Error(), "no tracked file") {
+			t.Fatalf("ordinary track accepted an absent committed file: %v", err)
+		}
+		if _, err := execQuantum(executable, "", gitArgs("track", "-absent", "workers", "cookies", cookiePath)...); err == nil || !strings.Contains(err.Error(), "a file exists") {
+			t.Fatalf("absent track accepted a committed file: %v", err)
+		}
+		euRef := quantum.Ref{ID: "eu-override", Revision: 1}
+		usRef := quantum.Ref{ID: "us-override", Revision: 1}
+		for range 2 {
+			ref := decodeGitResponse[quantum.Ref](t, call("", gitArgs("track", "-absent", "workers", euRef.ID, euPath)...))
+			if ref != euRef {
+				t.Fatalf("absent track returned %v, want %v", ref, euRef)
+			}
+		}
+		call("", gitArgs("track", "-absent", "workers", usRef.ID, usPath)...)
+		for _, input := range []string{
+			`{"id":"eu-workers","kind":"decision","scope":"workers","text":"Use EU defaults","source":"rollout","depends_on":[{"id":"eu-override","revision":1}]}`,
+			`{"id":"drain","kind":"plan","scope":"workers","text":"Use default drain time","source":"rollout","depends_on":[{"id":"eu-override","revision":1}]}`,
+			`{"id":"capacity","kind":"plan","scope":"workers","text":"Size the EU pool","source":"rollout","depends_on":[{"id":"eu-workers","revision":1}]}`,
+			`{"id":"us-workers","kind":"decision","scope":"workers","text":"Use US defaults","source":"rollout","depends_on":[{"id":"us-override","revision":1}]}`,
+		} {
+			call(input, "record", "-db", db)
+		}
+		refreshWorkers := func() store.GitRefresh {
+			t.Helper()
+			return decodeGitResponse[store.GitRefresh](t, call("", gitArgs("refresh", "workers")...))
+		}
+		if got := refreshWorkers(); len(got.Changed) != 0 || !slices.Equal(got.Unchanged, []quantum.Ref{euRef, usRef}) {
+			t.Fatalf("uncommitted override affected refresh: %+v", got)
+		}
+		git("--literal-pathspecs", "add", "--", euPath)
+		git("commit", "--quiet", "-m", "Add EU override")
+		added := git("rev-parse", "HEAD")
+		euRevision := quantum.Ref{ID: euRef.ID, Revision: 2}
+		if got := refreshWorkers(); got.Commit != added || !slices.Equal(got.Changed, []quantum.Ref{euRevision}) || !slices.Equal(got.Unchanged, []quantum.Ref{usRef}) {
+			t.Fatalf("override addition: %+v", got)
+		}
+		if got := refreshWorkers(); len(got.Changed) != 0 || !slices.Equal(got.Unchanged, []quantum.Ref{euRevision, usRef}) {
+			t.Fatalf("repeated override refresh: %+v", got)
+		}
+		resolution := decodeGitResponse[quantum.Resolution](t, call("", "resolve", "-db", db, "workers"))
+		wantPaths := [][]quantum.Ref{
+			{{ID: "eu-workers", Revision: 1}, euRef},
+			{{ID: "drain", Revision: 1}, euRef},
+			{{ID: "capacity", Revision: 1}, {ID: "eu-workers", Revision: 1}, euRef},
+		}
+		if !slices.EqualFunc(resolution.Review, wantPaths, func(row quantum.Review, path []quantum.Ref) bool {
+			return slices.Equal(row.Path, path) && row.Replacement == euRevision
+		}) {
+			t.Fatalf("review after override addition: %+v", resolution.Review)
+		}
+		old := read("-rev", "1", euRef.ID)
+		if old.Git == nil || old.Git.Commit != deleted || old.Git.Path != euPath || !old.Git.Deleted || old.Git.Blob != "" || !strings.Contains(old.Text, "is absent") {
+			t.Fatalf("historical absence: %+v", old)
+		}
+		current := read(euRef.ID)
+		if current.Revision != 2 || current.Git == nil || current.Git.Commit != added || current.Git.Deleted || current.Git.Blob != git("rev-parse", added+":"+euPath) {
+			t.Fatalf("new override evidence: %+v", current)
+		}
+	})
+
+	t.Run("selected values", func(t *testing.T) {
+		const policy = "inputs/policy.json"
+		const consumer = "inputs/warehouse.json"
+		const registry = "inputs/registry.json"
+		const v1 = `{"version":1,"topic":"orders.v1","key":"order_id"}`
+		const v2 = `{"version":2,"topic":"orders.v2","key":"order_uuid"}`
+		write(policy, `{"a/b":[9007199254740993],"page":"queue-lag","owner":"sre"}`)
+		write(consumer, `{"supports":[1],"owner":"analytics"}`)
+		write(registry, `{"published":["order-v1.json"]}`)
+		write("inputs/order-v1.json", v1)
+		git("add", "inputs")
+		git("commit", "--quiet", "-m", "Track selected evidence")
+		initial := git("rev-parse", "HEAD")
+		trackValues := func(flag, argument, id, path string) []byte {
+			t.Helper()
+			return call("", gitArgs("track", flag, argument, "values", id, path)...)
+		}
+		page := decodeGitResponse[quantum.Ref](t, trackValues("-json-pointer", "/page", "page", policy))
+		number := decodeGitResponse[quantum.Ref](t, trackValues("-json-pointer", "/a~1b/0", "number", policy))
+		route := decodeGitResponse[quantum.Ref](t, trackValues("-event-route", registry, "route", consumer))
+		if got := decodeGitResponse[quantum.Ref](t, trackValues("-json-pointer", "/page", "page", policy)); got != page {
+			t.Fatalf("retracking selection: got %v, want %v", got, page)
+		}
+		if _, err := execQuantum(executable, "", gitArgs("track", "-json-pointer", "/owner", "values", "page", policy)...); err == nil {
+			t.Fatal("reused a Git evidence ID with a different selection")
+		}
+		for _, input := range []string{
+			`{"id":"paging","kind":"decision","scope":"values","text":"Page on queue lag","source":"ADR","depends_on":[{"id":"page","revision":1}]}`,
+			`{"id":"warehouse-routing","kind":"decision","scope":"values","text":"Subscribe to orders.v1","source":"ADR","depends_on":[{"id":"route","revision":1}]}`,
+		} {
+			call(input, "record", "-db", db)
+		}
+		refreshValues := func() store.GitRefresh {
+			t.Helper()
+			return decodeGitResponse[store.GitRefresh](t, call("", gitArgs("refresh", "values")...))
+		}
+		resolveValues := func() quantum.Resolution {
+			t.Helper()
+			return decodeGitResponse[quantum.Resolution](t, call("", "resolve", "-db", db, "values"))
+		}
+
+		write(policy, `{"owner":"platform","page":"queue-lag","a/b":[9007199254740993.0]}`)
+		write(consumer, `{"supports":[1],"owner":"warehouse-platform"}`)
+		write(registry, `{"published":["order-v2.json","archived-order-v1.json"]}`)
+		write("inputs/order-v2.json", v2)
+		git("mv", "inputs/order-v1.json", "inputs/archived-order-v1.json")
+		git("add", "inputs")
+		git("commit", "--quiet", "-m", "Update metadata and archive v1")
+		if got := refreshValues(); len(got.Changed) != 0 || !slices.Equal(got.Unchanged, []quantum.Ref{page, number, route}) {
+			t.Fatalf("metadata and relocation: %+v", got)
+		}
+		if got := resolveValues(); len(got.Unclassified) != 0 {
+			t.Fatalf("registry inputs are already classified: %v", got.Unclassified)
+		}
+		if got := resolveValues(); len(got.Review) != 0 {
+			t.Fatalf("metadata and relocation triggered review: %+v", got.Review)
+		}
+
+		write(policy, `{"page":null,"a/b":[9007199254740992]}`)
+		write(consumer, `{"supports":[1,2]}`)
+		git("add", "inputs")
+		git("commit", "--quiet", "-m", "Change paging and adopt v2")
+		if got := refreshValues(); !slices.Equal(got.Changed, []quantum.Ref{{ID: page.ID, Revision: 2}, {ID: number.ID, Revision: 2}, {ID: route.ID, Revision: 2}}) {
+			t.Fatalf("selected value changes: %+v", got)
+		}
+		if got := resolveValues(); len(got.Review) != 2 || got.Review[0].Item.ID != "paging" || got.Review[1].Item.ID != "warehouse-routing" {
+			t.Fatalf("selected value changes triggered unexpected review: %+v", got.Review)
+		}
+		historical := read("-rev", "1", "route").Git
+		if historical == nil || historical.Commit != initial || historical.Selection == nil || historical.Selection.Value != v1 ||
+			!slices.Equal(historical.Selection.Inputs, []quantum.GitInput{
+				{Path: registry, Blob: git("rev-parse", initial+":"+registry)},
+				{Path: "inputs/order-v1.json", Blob: git("rev-parse", initial+":inputs/order-v1.json")},
+			}) {
+			t.Fatalf("historical route provenance: %+v", historical)
+		}
+		if got := read("page").Git.Selection.Value; got != "null" {
+			t.Fatalf("selected null: %q", got)
+		}
+		if got := read("route").Git.Selection.Value; got != v2 {
+			t.Fatalf("selected v2: %q", got)
+		}
+
+		write(policy, `{"a/b":[9007199254740992]}`)
+		git("add", "inputs")
+		git("commit", "--quiet", "-m", "Remove paging field")
+		if got := refreshValues(); !slices.Equal(got.Changed, []quantum.Ref{{ID: page.ID, Revision: 3}}) {
+			t.Fatalf("missing selected value: %+v", got)
+		}
+		if got := read("page").Git; got.Deleted || got.Selection.Value != "" {
+			t.Fatalf("missing field state: %+v", got)
+		}
+		if got := refreshValues(); len(got.Changed) != 0 {
+			t.Fatalf("repeated unavailable value: %+v", got)
+		}
+	})
+
+	t.Run("unclassified Git additions", func(t *testing.T) {
+		const extra = "inputs/new [policy].json"
+		const transient = "inputs/transient.json"
+		call("", gitArgs("track", "coverage", "base", cookiePath)...)
+		write(extra, "{}")
+		write(transient, "{}")
+		git("add", "--", "inputs")
+		git("commit", "--quiet", "-m", "Add unclassified inputs")
+		refreshCoverage := func() store.GitRefresh {
+			t.Helper()
+			return decodeGitResponse[store.GitRefresh](t, call("", gitArgs("refresh", "coverage")...))
+		}
+		resolveCoverage := func() quantum.Resolution {
+			t.Helper()
+			return decodeGitResponse[quantum.Resolution](t, call("", "resolve", "-db", db, "coverage"))
+		}
+		for range 2 {
+			if got := refreshCoverage(); !slices.Equal(got.Unclassified, []string{extra, transient}) {
+				t.Fatalf("unclassified additions on refresh: %+v", got)
+			}
+		}
+		if got := resolveCoverage(); len(got.Review) != 0 || !slices.Equal(got.Unclassified, []string{extra, transient}) {
+			t.Fatalf("unclassified additions with an empty review queue: %+v", got)
+		}
+		if human := call("", "resolve", "-db", db, "-human", "coverage"); !bytes.Contains(human, []byte("Unclassified Git additions")) || !bytes.Contains(human, []byte(extra)) {
+			t.Fatalf("missing Git coverage in human output: %s", human)
+		}
+		call("", gitArgs("track", "coverage", "new-policy", extra)...)
+		if got := resolveCoverage(); !slices.Equal(got.Unclassified, []string{transient}) {
+			t.Fatalf("tracking did not classify the new path: %+v", got)
+		}
+		git("rm", "--quiet", "--", transient)
+		git("commit", "--quiet", "-m", "Remove unclassified input")
+		if got := refreshCoverage(); len(got.Unclassified) != 0 {
+			t.Fatalf("deleted path is still unclassified: %+v", got)
+		}
+	})
 }
 
 func decodeGitResponse[T any](t *testing.T, output []byte) T {

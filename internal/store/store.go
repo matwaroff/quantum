@@ -86,16 +86,33 @@ func (tx *writeTx) record(entry quantum.Entry) (quantum.Ref, error) {
 
 // Load returns a detached snapshot. A missing or still-empty store has no entries.
 func Load(path string) (*quantum.Runtime, error) {
+	runtime, _, err := load(path, "")
+	return runtime, err
+}
+
+// Resolve reads the review queue and Git coverage from the same store snapshot.
+func Resolve(path, scope string) (quantum.Resolution, error) {
+	runtime, checkpoint, err := load(path, scope)
+	if err != nil {
+		return quantum.Resolution{}, err
+	}
+	result := runtime.Resolve(scope)
+	result.Unclassified = checkpoint.Unclassified
+	return result, nil
+}
+
+func load(path, scope string) (*quantum.Runtime, gitCheckpoint, error) {
+	var checkpoint gitCheckpoint
 	info, err := os.Stat(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return new(quantum.Runtime), nil
+		return new(quantum.Runtime), checkpoint, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("open store %q: %w", path, err)
+		return nil, checkpoint, fmt.Errorf("open store %q: %w", path, err)
 	}
 	// A writer can create the file before it has initialized the database.
 	if info.Mode().IsRegular() && info.Size() == 0 {
-		return new(quantum.Runtime), nil
+		return new(quantum.Runtime), checkpoint, nil
 	}
 	db, err := bbolt.Open(path, 0o600, &bbolt.Options{
 		Timeout: lockTimeout, ReadOnly: true,
@@ -104,7 +121,7 @@ func Load(path string) (*quantum.Runtime, error) {
 		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("open store %q: %w", path, err)
+		return nil, checkpoint, fmt.Errorf("open store %q: %w", path, err)
 	}
 	defer db.Close()
 
@@ -112,12 +129,16 @@ func Load(path string) (*quantum.Runtime, error) {
 	err = db.View(func(tx *bbolt.Tx) error {
 		var err error
 		runtime, err = replay(tx.Bucket([]byte(recordsBucket)))
+		if err != nil || scope == "" {
+			return err
+		}
+		checkpoint, err = readGitCheckpoint(tx, scope)
 		return err
 	})
 	if err != nil {
-		return nil, fmt.Errorf("load store %q: %w", path, err)
+		return nil, checkpoint, fmt.Errorf("load store %q: %w", path, err)
 	}
-	return runtime, nil
+	return runtime, checkpoint, nil
 }
 
 func replay(records *bbolt.Bucket) (*quantum.Runtime, error) {

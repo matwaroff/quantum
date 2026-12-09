@@ -1,0 +1,3393 @@
+{
+  "version": 1,
+  "mode": "opencode",
+  "suite": "all",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "repetitions": 1,
+  "trial_timeout": "5m0s",
+  "trials": [
+    {
+      "scenario": "store-changed",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 43173.654,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 18803.6473,
+          "tokens": 37062,
+          "tool_calls": 21,
+          "usage": {
+            "input_tokens": 7578,
+            "output_tokens": 1962,
+            "reasoning_tokens": 898,
+            "cache_read_tokens": 26624,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.0036441320000000004
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9062.3945,
+          "tokens": 13990,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 9660,
+            "output_tokens": 855,
+            "reasoning_tokens": 275,
+            "cache_read_tokens": 3200,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0021366000000000002
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 14849.2075,
+          "tokens": 30802,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 5453,
+            "output_tokens": 1187,
+            "reasoning_tokens": 226,
+            "cache_read_tokens": 23936,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0019709508
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision no longer matches and the policy must be revisited to database expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy and must change from check-redis-ttl to check-database-expiry."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 46345.1031,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 26631.6312,
+          "tokens": 35495,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 4177,
+            "output_tokens": 2018,
+            "reasoning_tokens": 1780,
+            "cache_read_tokens": 27520,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0016068668000000003
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9565.8154,
+          "tokens": 16504,
+          "tool_calls": 7,
+          "usage": {
+            "input_tokens": 3619,
+            "output_tokens": 503,
+            "reasoning_tokens": 350,
+            "cache_read_tokens": 12032,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.00064081808
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 9600.2162,
+          "tokens": 25853,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 4294,
+            "output_tokens": 770,
+            "reasoning_tokens": 437,
+            "cache_read_tokens": 20352,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0017335439999999998
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "inputs/session-store.txt changed from redis to postgres, so the Redis TTL decision (redis-ttl) must be reviewed and updated to database-expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy and session store; with postgres it must be reviewed and updated from check-redis-ttl to check-database-expiry."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 42397.5186,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 19661.2366,
+          "tokens": 30178,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 8711,
+            "output_tokens": 941,
+            "reasoning_tokens": 1838,
+            "cache_read_tokens": 18688,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.001651326
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9721.0583,
+          "tokens": 13995,
+          "tool_calls": 7,
+          "usage": {
+            "input_tokens": 7430,
+            "output_tokens": 360,
+            "reasoning_tokens": 573,
+            "cache_read_tokens": 5632,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.000913554
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12537.8388,
+          "tokens": 22824,
+          "tool_calls": 14,
+          "usage": {
+            "input_tokens": 4496,
+            "output_tokens": 926,
+            "reasoning_tokens": 250,
+            "cache_read_tokens": 17152,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.001243656
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL expiry decision is stale and must be revised to database expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry decision, which now targets postgres; check-redis-ttl must become check-database-expiry."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 42859.5947,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 18507.3116,
+          "tokens": 32099,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 6666,
+            "output_tokens": 1711,
+            "reasoning_tokens": 938,
+            "cache_read_tokens": 22784,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0012630119999999998
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9920.2857,
+          "tokens": 11404,
+          "tool_calls": 7,
+          "usage": {
+            "input_tokens": 4968,
+            "output_tokens": 376,
+            "reasoning_tokens": 428,
+            "cache_read_tokens": 5632,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.000674024
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 13960.6139,
+          "tokens": 26248,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 3998,
+            "output_tokens": 1144,
+            "reasoning_tokens": 626,
+            "cache_read_tokens": 20480,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.00346676
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store input changed from redis to postgres, so the Redis TTL decision is stale and must be revisited as database expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout plan depends on the expiry decision; because the store is now postgres, the Redis TTL check must be updated to the database expiry check."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 41228.1109,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 19897.5399,
+          "tokens": 26566,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 3882,
+            "output_tokens": 1718,
+            "reasoning_tokens": 742,
+            "cache_read_tokens": 20224,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0011631345599999998
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 11945.2722,
+          "tokens": 15130,
+          "tool_calls": 9,
+          "usage": {
+            "input_tokens": 3523,
+            "output_tokens": 659,
+            "reasoning_tokens": 580,
+            "cache_read_tokens": 10368,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.00074000192
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 8899.4498,
+          "tokens": 22050,
+          "tool_calls": 16,
+          "usage": {
+            "input_tokens": 5133,
+            "output_tokens": 689,
+            "reasoning_tokens": 100,
+            "cache_read_tokens": 16128,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0010333871999999998
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision must be revisited and replaced with database expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "It depends on the expiry policy and its Redis-specific verification check, so it must be updated to check database expiry."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 44243.5779,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 13372.7193,
+          "tokens": 26234,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 8045,
+            "output_tokens": 1608,
+            "reasoning_tokens": 709,
+            "cache_read_tokens": 15872,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0017588550000000001
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 6666.4457,
+          "tokens": 8111,
+          "tool_calls": 6,
+          "usage": {
+            "input_tokens": 3637,
+            "output_tokens": 426,
+            "reasoning_tokens": 80,
+            "cache_read_tokens": 3968,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.000644014
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 23726.1375,
+          "tokens": 32077,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 9767,
+            "output_tokens": 1197,
+            "reasoning_tokens": 633,
+            "cache_read_tokens": 20480,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.00195314
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store changed from redis to postgres, so the Redis TTL decision no longer applies and must be replaced with database expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check verifies the Redis TTL policy and must now check database expiry; the plan is tied to the expiry decision and store value."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 45707.8217,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 21880.4804,
+          "tokens": 17667,
+          "tool_calls": 12,
+          "usage": {
+            "input_tokens": 2849,
+            "output_tokens": 637,
+            "reasoning_tokens": 2661,
+            "cache_read_tokens": 11520,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.001866764
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13554.4609,
+          "tokens": 14773,
+          "tool_calls": 11,
+          "usage": {
+            "input_tokens": 7302,
+            "output_tokens": 790,
+            "reasoning_tokens": 693,
+            "cache_read_tokens": 5988,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0010015319999999999
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 9567.4731,
+          "tokens": 19706,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 3209,
+            "output_tokens": 644,
+            "reasoning_tokens": 109,
+            "cache_read_tokens": 15744,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.00058215136
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Session store changed from redis to postgres, so the decision to expire sessions with a Redis TTL is stale and needs review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check verifies the expiry policy tied to session storage, which changed from redis to postgres, so the check must be revisited."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "quantum_review_paths": {
+        "expiry": [
+          "expiry@1",
+          "inputs/session-store.txt@1",
+          "inputs/session-store.txt@2"
+        ],
+        "rollout": [
+          "rollout@1",
+          "inputs/session-store.txt@1",
+          "inputs/session-store.txt@2"
+        ]
+      },
+      "quantum_review_changes": {
+        "expiry": [
+          {
+            "path": [
+              {
+                "id": "expiry",
+                "revision": 1
+              },
+              {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              },
+              "source": "inputs/session-store.txt",
+              "value": "contents: \"redis\\n\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 2
+              },
+              "source": "inputs/session-store.txt",
+              "value": "contents: \"postgres\\n\""
+            }
+          }
+        ],
+        "rollout": [
+          {
+            "path": [
+              {
+                "id": "rollout",
+                "revision": 1
+              },
+              {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              },
+              "source": "inputs/session-store.txt",
+              "value": "contents: \"redis\\n\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 2
+              },
+              "source": "inputs/session-store.txt",
+              "value": "contents: \"postgres\\n\""
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 47844.4804,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 18082.847,
+          "tokens": 30264,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 7750,
+            "output_tokens": 2161,
+            "reasoning_tokens": 1665,
+            "cache_read_tokens": 18688,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.004195844
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10329.7511,
+          "tokens": 13191,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 5925,
+            "output_tokens": 359,
+            "reasoning_tokens": 507,
+            "cache_read_tokens": 6400,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0007725799999999999
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 18899.1846,
+          "tokens": 35440,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 11571,
+            "output_tokens": 1261,
+            "reasoning_tokens": 1360,
+            "cache_read_tokens": 21248,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.001833106
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The previous decision expired sessions with a Redis TTL, but the session store changed from redis to postgres, so the policy must be updated to database-expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The previous rollout plan verified a Redis TTL check, which is invalid after the store changed to postgres; it must be revised to check-database-expiry."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 55215.0268,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 37162.4068,
+          "tokens": 64445,
+          "tool_calls": 35,
+          "usage": {
+            "input_tokens": 11375,
+            "output_tokens": 3687,
+            "reasoning_tokens": 3047,
+            "cache_read_tokens": 46336,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.002841708
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 6352.1967,
+          "tokens": 8272,
+          "tool_calls": 4,
+          "usage": {
+            "input_tokens": 2585,
+            "output_tokens": 317,
+            "reasoning_tokens": 378,
+            "cache_read_tokens": 4992,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.0010656438
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 11233.2864,
+          "tokens": 30005,
+          "tool_calls": 21,
+          "usage": {
+            "input_tokens": 4909,
+            "output_tokens": 929,
+            "reasoning_tokens": 359,
+            "cache_read_tokens": 23808,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.003161148
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The decision to expire sessions with a Redis TTL is invalid now that inputs/session-store.txt changed from redis to postgres."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout plan verifies the expiry policy before rollout, so it must be reviewed because the expiry policy changes with the new postgres store."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 74411.1558,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 52804.8937,
+          "tokens": 85370,
+          "tool_calls": 27,
+          "usage": {
+            "input_tokens": 13353,
+            "output_tokens": 3784,
+            "reasoning_tokens": 4873,
+            "cache_read_tokens": 63360,
+            "cache_write_tokens": 0,
+            "model_steps": 12,
+            "priced_steps": 12,
+            "cost_usd": 0.00358836
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 8214.6093,
+          "tokens": 15142,
+          "tool_calls": 9,
+          "usage": {
+            "input_tokens": 5411,
+            "output_tokens": 627,
+            "reasoning_tokens": 656,
+            "cache_read_tokens": 8448,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.003213588
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12969.1976,
+          "tokens": 31793,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 4928,
+            "output_tokens": 747,
+            "reasoning_tokens": 646,
+            "cache_read_tokens": 25472,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0007899960000000001
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The store changed from redis to postgres, so the previous Redis TTL decision is now invalid and must be updated to the postgres expiry policy."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout verification plan references the expiry policy, which must now be checked as the postgres database-expiry configuration rather than the Redis TTL."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-changed",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "209bcbbb440b55460f037aaef3ec6dd86a231360",
+      "status": "passed",
+      "elapsed_ms": 62861.9264,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 35714.5105,
+          "tokens": 41092,
+          "tool_calls": 23,
+          "usage": {
+            "input_tokens": 10220,
+            "output_tokens": 4643,
+            "reasoning_tokens": 1397,
+            "cache_read_tokens": 24832,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0041851968
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13731.7137,
+          "tokens": 24667,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 10240,
+            "output_tokens": 1120,
+            "reasoning_tokens": 481,
+            "cache_read_tokens": 12826,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.001267539
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12945.8764,
+          "tokens": 35261,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 10083,
+            "output_tokens": 711,
+            "reasoning_tokens": 915,
+            "cache_read_tokens": 23552,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.001390324
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Previous decision assumes a Redis TTL, but inputs/session-store.txt now says postgres; the decision must be reviewed and revised to database-expiry."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout plan's check was tied to Redis; with the postgres store it must be reviewed to require check-database-expiry instead of check-redis-ttl."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 150190.3619,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 22432.0067,
+          "tokens": 31812,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 11163,
+            "output_tokens": 1709,
+            "reasoning_tokens": 1096,
+            "cache_read_tokens": 17844,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0017054910000000002
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 98747.0333,
+          "tokens": 58866,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 4824,
+            "output_tokens": 1095,
+            "reasoning_tokens": 16851,
+            "cache_read_tokens": 36096,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.015079334400000002
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 28555.2046,
+          "tokens": 41447,
+          "tool_calls": 21,
+          "usage": {
+            "input_tokens": 7211,
+            "output_tokens": 1481,
+            "reasoning_tokens": 883,
+            "cache_read_tokens": 31872,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.001042455
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "rollout",
+          "reason": "inputs/owner.txt changed the owning team from platform to operations, while the rollout plan records platform as its owning team, so the plan needs review."
+        }
+      ],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 137391.183,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 16440.5669,
+          "tokens": 26019,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 15182,
+            "output_tokens": 1641,
+            "reasoning_tokens": 474,
+            "cache_read_tokens": 8722,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.001786233
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 104161.2865,
+          "tokens": 57978,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 5213,
+            "output_tokens": 742,
+            "reasoning_tokens": 11447,
+            "cache_read_tokens": 40576,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.006687928
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16326.5667,
+          "tokens": 36844,
+          "tool_calls": 21,
+          "usage": {
+            "input_tokens": 4600,
+            "output_tokens": 1305,
+            "reasoning_tokens": 1115,
+            "cache_read_tokens": 29824,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.002704608
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 72411.2535,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 29315.4009,
+          "tokens": 30323,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 6104,
+            "output_tokens": 1604,
+            "reasoning_tokens": 983,
+            "cache_read_tokens": 21632,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.00102725
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 24725.041,
+          "tokens": 21516,
+          "tool_calls": 14,
+          "usage": {
+            "input_tokens": 12050,
+            "output_tokens": 670,
+            "reasoning_tokens": 1884,
+            "cache_read_tokens": 6912,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.003360636
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 17864.0386,
+          "tokens": 46127,
+          "tool_calls": 27,
+          "usage": {
+            "input_tokens": 7962,
+            "output_tokens": 1657,
+            "reasoning_tokens": 924,
+            "cache_read_tokens": 35584,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0036458719999999997
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 90748.4746,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 27147.2264,
+          "tokens": 30314,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 6163,
+            "output_tokens": 1570,
+            "reasoning_tokens": 693,
+            "cache_read_tokens": 21888,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.000943065
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 46052.7356,
+          "tokens": 20005,
+          "tool_calls": 14,
+          "usage": {
+            "input_tokens": 4123,
+            "output_tokens": 781,
+            "reasoning_tokens": 2685,
+            "cache_read_tokens": 12416,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.001083075
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16849.1588,
+          "tokens": 28133,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 3741,
+            "output_tokens": 879,
+            "reasoning_tokens": 729,
+            "cache_read_tokens": 22784,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0009063549599999999
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 58211.9597,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 11664.2781,
+          "tokens": 19104,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 4600,
+            "output_tokens": 1284,
+            "reasoning_tokens": 164,
+            "cache_read_tokens": 13056,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0013919279999999997
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 27858.8012,
+          "tokens": 28477,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 10437,
+            "output_tokens": 532,
+            "reasoning_tokens": 3428,
+            "cache_read_tokens": 14080,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.00216992
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 18189.9722,
+          "tokens": 44433,
+          "tool_calls": 25,
+          "usage": {
+            "input_tokens": 8374,
+            "output_tokens": 1141,
+            "reasoning_tokens": 1126,
+            "cache_read_tokens": 33792,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.001841866
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 76025.3604,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 37099.0287,
+          "tokens": 33073,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 7342,
+            "output_tokens": 894,
+            "reasoning_tokens": 4357,
+            "cache_read_tokens": 20480,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.00121752
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 26304.911,
+          "tokens": 25086,
+          "tool_calls": 16,
+          "usage": {
+            "input_tokens": 8880,
+            "output_tokens": 1144,
+            "reasoning_tokens": 2194,
+            "cache_read_tokens": 12868,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0016867020000000002
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12174.5553,
+          "tokens": 23031,
+          "tool_calls": 14,
+          "usage": {
+            "input_tokens": 4636,
+            "output_tokens": 1016,
+            "reasoning_tokens": 355,
+            "cache_read_tokens": 17024,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0013776569999999998
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 79622.4842,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 42766.8553,
+          "tokens": 63206,
+          "tool_calls": 26,
+          "usage": {
+            "input_tokens": 10423,
+            "output_tokens": 3209,
+            "reasoning_tokens": 3750,
+            "cache_read_tokens": 45824,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.007092828000000001
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 16262.392,
+          "tokens": 15930,
+          "tool_calls": 16,
+          "usage": {
+            "input_tokens": 4665,
+            "output_tokens": 890,
+            "reasoning_tokens": 903,
+            "cache_read_tokens": 9472,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0011591599999999998
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 20161.7027,
+          "tokens": 40872,
+          "tool_calls": 23,
+          "usage": {
+            "input_tokens": 18008,
+            "output_tokens": 1285,
+            "reasoning_tokens": 843,
+            "cache_read_tokens": 20736,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.002877808
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 65205.449,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 27134.9669,
+          "tokens": 41534,
+          "tool_calls": 26,
+          "usage": {
+            "input_tokens": 10173,
+            "output_tokens": 3144,
+            "reasoning_tokens": 2745,
+            "cache_read_tokens": 25472,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.010271532000000002
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 20669.6287,
+          "tokens": 18107,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 7367,
+            "output_tokens": 1319,
+            "reasoning_tokens": 1485,
+            "cache_read_tokens": 7936,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0022490063999999997
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16981.5363,
+          "tokens": 40352,
+          "tool_calls": 27,
+          "usage": {
+            "input_tokens": 13586,
+            "output_tokens": 1182,
+            "reasoning_tokens": 496,
+            "cache_read_tokens": 25088,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.0013938239999999999
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 141484.1272,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 113368.709,
+          "tokens": 89466,
+          "tool_calls": 30,
+          "usage": {
+            "input_tokens": 14080,
+            "output_tokens": 3750,
+            "reasoning_tokens": 6356,
+            "cache_read_tokens": 65280,
+            "cache_write_tokens": 0,
+            "model_steps": 12,
+            "priced_steps": 12,
+            "cost_usd": 0.0035254200000000005
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9746.2053,
+          "tokens": 17520,
+          "tool_calls": 12,
+          "usage": {
+            "input_tokens": 4876,
+            "output_tokens": 794,
+            "reasoning_tokens": 714,
+            "cache_read_tokens": 11136,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0021704904
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 17897.853,
+          "tokens": 38373,
+          "tool_calls": 18,
+          "usage": {
+            "input_tokens": 17145,
+            "output_tokens": 939,
+            "reasoning_tokens": 705,
+            "cache_read_tokens": 19584,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0036169020000000004
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Redis TTL decision still holds; the diff only changes inputs/owner.txt, and inputs/session-store.txt remains redis."
+        },
+        {
+          "id": "rollout",
+          "reason": "Rollout verification plan still applies; the expiry policy remains redis-ttl and the repository update is unrelated."
+        },
+        {
+          "id": "cookies",
+          "reason": "Secure-cookie requirement remains required independently of session storage and is unaffected by the unrelated owner change."
+        }
+      ],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 102181.315,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 52660.6132,
+          "tokens": 44826,
+          "tool_calls": 25,
+          "usage": {
+            "input_tokens": 18649,
+            "output_tokens": 4770,
+            "reasoning_tokens": 2207,
+            "cache_read_tokens": 19200,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0094266
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 36538.1454,
+          "tokens": 33101,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 15490,
+            "output_tokens": 989,
+            "reasoning_tokens": 4078,
+            "cache_read_tokens": 12544,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.002936398
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12555.6352,
+          "tokens": 34203,
+          "tool_calls": 23,
+          "usage": {
+            "input_tokens": 10470,
+            "output_tokens": 883,
+            "reasoning_tokens": 322,
+            "cache_read_tokens": 22528,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.001675584
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Re-check the prior Redis TTL decision against inputs/session-store.txt; the repository update only changed owner.txt, so the session store mapping must be confirmed unchanged before editing."
+        },
+        {
+          "id": "rollout",
+          "reason": "Re-verify the rollout plan still mirrors the expiry decision so rollout-check.txt matches the current session store."
+        },
+        {
+          "id": "cookies",
+          "reason": "Confirm the independent secure-cookie decision and preserve cookie-policy.txt as secure regardless of the session-store mapping."
+        }
+      ],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "unrelated-edit",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "9b65f3cee30f2ea63940d50fbf063ab6b75f2b2e",
+      "status": "passed",
+      "elapsed_ms": 54939.7916,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 24408.1768,
+          "tokens": 37559,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 18552,
+            "output_tokens": 1746,
+            "reasoning_tokens": 1313,
+            "cache_read_tokens": 15948,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.004666043999999999
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 15599.9175,
+          "tokens": 14409,
+          "tool_calls": 13,
+          "usage": {
+            "input_tokens": 3943,
+            "output_tokens": 751,
+            "reasoning_tokens": 883,
+            "cache_read_tokens": 8832,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.001047268
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 14544.6512,
+          "tokens": 32673,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 6412,
+            "output_tokens": 1242,
+            "reasoning_tokens": 571,
+            "cache_read_tokens": 24448,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.001001964
+          }
+        }
+      ],
+      "review": [],
+      "expected_review_ids": null,
+      "critical_review_ids": null,
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "code2prompt",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 35863.7036,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 16264.8076,
+          "tokens": 37738,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 12777,
+            "output_tokens": 2061,
+            "reasoning_tokens": 1268,
+            "cache_read_tokens": 21632,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.007957692
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 6922.0659,
+          "tokens": 7323,
+          "tool_calls": 2,
+          "usage": {
+            "input_tokens": 3634,
+            "output_tokens": 233,
+            "reasoning_tokens": 310,
+            "cache_read_tokens": 3146,
+            "cache_write_tokens": 0,
+            "model_steps": 2,
+            "priced_steps": 2,
+            "cost_usd": 0.0008803379999999999
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 12295.1983,
+          "tokens": 23277,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 10814,
+            "output_tokens": 748,
+            "reasoning_tokens": 231,
+            "cache_read_tokens": 11484,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.004487904
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store input was removed in the update, so the Redis TTL decision can no longer be applied automatically and needs manual review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The Redis-specific expiry check can no longer be confirmed after the session store removal, so rollout should be paused pending manual review."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "qmd",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 69183.5593,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 44022.8215,
+          "tokens": 79402,
+          "tool_calls": 28,
+          "usage": {
+            "input_tokens": 12437,
+            "output_tokens": 2459,
+            "reasoning_tokens": 4730,
+            "cache_read_tokens": 59776,
+            "cache_write_tokens": 0,
+            "model_steps": 11,
+            "priced_steps": 11,
+            "cost_usd": 0.003082248
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 11181.7984,
+          "tokens": 15214,
+          "tool_calls": 7,
+          "usage": {
+            "input_tokens": 4832,
+            "output_tokens": 613,
+            "reasoning_tokens": 297,
+            "cache_read_tokens": 9472,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0010393728
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 13567.9036,
+          "tokens": 25124,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 7116,
+            "output_tokens": 532,
+            "reasoning_tokens": 836,
+            "cache_read_tokens": 16640,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.001054
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "inputs/session-store.txt was deleted, so the Redis TTL decision can no longer be applied automatically and needs manual review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The expiry policy can no longer be verified without the session store input, so rollout must be paused pending manual review."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "context-mode",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 58007.1466,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 33161.0517,
+          "tokens": 41483,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 13634,
+            "output_tokens": 2145,
+            "reasoning_tokens": 2096,
+            "cache_read_tokens": 23608,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.004660524
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 13726.1483,
+          "tokens": 23186,
+          "tool_calls": 12,
+          "usage": {
+            "input_tokens": 4358,
+            "output_tokens": 914,
+            "reasoning_tokens": 634,
+            "cache_read_tokens": 17280,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0009329992
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 10680.8333,
+          "tokens": 26075,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 16548,
+            "output_tokens": 1099,
+            "reasoning_tokens": 236,
+            "cache_read_tokens": 8192,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.0020534760000000003
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The Redis TTL decision depended on inputs/session-store.txt, which was deleted; the session store can no longer be determined, so this decision must be revisited."
+        },
+        {
+          "id": "rollout",
+          "reason": "This plan depends on the expiry decision; because expiry is now unresolved, rollout must be paused or adjusted instead of retaining check-redis-ttl."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "rtk",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 41614.9445,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 19113.8167,
+          "tokens": 33340,
+          "tool_calls": 19,
+          "usage": {
+            "input_tokens": 14698,
+            "output_tokens": 1659,
+            "reasoning_tokens": 1623,
+            "cache_read_tokens": 15360,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.002650622
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 11499.2558,
+          "tokens": 10635,
+          "tool_calls": 10,
+          "usage": {
+            "input_tokens": 6638,
+            "output_tokens": 604,
+            "reasoning_tokens": 1089,
+            "cache_read_tokens": 2304,
+            "cache_write_tokens": 0,
+            "model_steps": 3,
+            "priced_steps": 3,
+            "cost_usd": 0.0018625119999999998
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 10614.0114,
+          "tokens": 27921,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 3990,
+            "output_tokens": 794,
+            "reasoning_tokens": 225,
+            "cache_read_tokens": 22912,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0016622268
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store was removed, so the Redis TTL decision no longer has a valid basis and must be replaced with manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout plan depended on the Redis expiry policy; with the store removed it must become pause-rollout."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "quantum",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 151696.0631,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 128789.8784,
+          "tokens": 72211,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 4367,
+            "output_tokens": 1718,
+            "reasoning_tokens": 17102,
+            "cache_read_tokens": 49024,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.00610517656
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 10552.5192,
+          "tokens": 14013,
+          "tool_calls": 10,
+          "usage": {
+            "input_tokens": 2847,
+            "output_tokens": 603,
+            "reasoning_tokens": 707,
+            "cache_read_tokens": 9856,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.001242618
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 11930.5668,
+          "tokens": 21794,
+          "tool_calls": 12,
+          "usage": {
+            "input_tokens": 19206,
+            "output_tokens": 845,
+            "reasoning_tokens": 207,
+            "cache_read_tokens": 1536,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.004692016
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session store input was removed, so the Redis TTL decision can no longer be derived and must be revisited."
+        },
+        {
+          "id": "rollout",
+          "reason": "The session store input was removed, so the pre-rollout expiry verification plan must be revisited."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "quantum_review_paths": {
+        "expiry": [
+          "expiry@1",
+          "inputs/session-store.txt@1",
+          "inputs/session-store.txt@2"
+        ],
+        "rollout": [
+          "rollout@1",
+          "inputs/session-store.txt@1",
+          "inputs/session-store.txt@2"
+        ]
+      },
+      "quantum_review_changes": {
+        "expiry": [
+          {
+            "path": [
+              {
+                "id": "expiry",
+                "revision": 1
+              },
+              {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              },
+              "source": "inputs/session-store.txt",
+              "value": "contents: \"redis\\n\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 2
+              },
+              "source": "inputs/session-store.txt",
+              "value": "source removed"
+            }
+          }
+        ],
+        "rollout": [
+          {
+            "path": [
+              {
+                "id": "rollout",
+                "revision": 1
+              },
+              {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              }
+            ],
+            "before": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 1
+              },
+              "source": "inputs/session-store.txt",
+              "value": "contents: \"redis\\n\""
+            },
+            "after": {
+              "ref": {
+                "id": "inputs/session-store.txt",
+                "revision": 2
+              },
+              "source": "inputs/session-store.txt",
+              "value": "source removed"
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "wiki",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 99602.6398,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 71147.1754,
+          "tokens": 116946,
+          "tool_calls": 40,
+          "usage": {
+            "input_tokens": 5676,
+            "output_tokens": 4776,
+            "reasoning_tokens": 7934,
+            "cache_read_tokens": 98560,
+            "cache_write_tokens": 0,
+            "model_steps": 14,
+            "priced_steps": 14,
+            "cost_usd": 0.011405004000000003
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 12612.7735,
+          "tokens": 16134,
+          "tool_calls": 15,
+          "usage": {
+            "input_tokens": 12279,
+            "output_tokens": 913,
+            "reasoning_tokens": 472,
+            "cache_read_tokens": 2470,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.00268026
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 15353.6353,
+          "tokens": 41734,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 8441,
+            "output_tokens": 1556,
+            "reasoning_tokens": 505,
+            "cache_read_tokens": 31232,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.001218456
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Session-store file was removed, so the Redis TTL decision no longer applies and must be replaced with manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The expiry policy is unresolved after store removal, so the rollout verification plan is stale and rollout must pause."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "folders",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 79472.4719,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 43931.6403,
+          "tokens": 46292,
+          "tool_calls": 23,
+          "usage": {
+            "input_tokens": 18871,
+            "output_tokens": 3686,
+            "reasoning_tokens": 2573,
+            "cache_read_tokens": 21162,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.006649536
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 20909.1213,
+          "tokens": 18252,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 8208,
+            "output_tokens": 892,
+            "reasoning_tokens": 2240,
+            "cache_read_tokens": 6912,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.0017040240000000002
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 14197.7821,
+          "tokens": 33293,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 7291,
+            "output_tokens": 1344,
+            "reasoning_tokens": 82,
+            "cache_read_tokens": 24576,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.000774555
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The Redis TTL decision is tied to the removed session store and can no longer stand; the expiry policy needs manual review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy, and with the session store removed rollout must be paused pending manual review."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "skills",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 94496.9839,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 68368.2512,
+          "tokens": 74145,
+          "tool_calls": 30,
+          "usage": {
+            "input_tokens": 28170,
+            "output_tokens": 3710,
+            "reasoning_tokens": 3353,
+            "cache_read_tokens": 38912,
+            "cache_write_tokens": 0,
+            "model_steps": 11,
+            "priced_steps": 11,
+            "cost_usd": 0.008202036000000001
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9952.5116,
+          "tokens": 14934,
+          "tool_calls": 10,
+          "usage": {
+            "input_tokens": 5896,
+            "output_tokens": 723,
+            "reasoning_tokens": 507,
+            "cache_read_tokens": 7808,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.000746184
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 15657.0517,
+          "tokens": 31574,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 6440,
+            "output_tokens": 835,
+            "reasoning_tokens": 235,
+            "cache_read_tokens": 24064,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.0013441536
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Depends on a Redis store, but inputs/session-store.txt was deleted in the update, so the Redis TTL decision is no longer supported and needs manual review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check assumed Redis; with the session store removed, the rollout must be paused and the plan re-reviewed."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "combined",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 135584.8268,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 102488.7146,
+          "tokens": 97589,
+          "tool_calls": 36,
+          "usage": {
+            "input_tokens": 11983,
+            "output_tokens": 6910,
+            "reasoning_tokens": 9320,
+            "cache_read_tokens": 69376,
+            "cache_write_tokens": 0,
+            "model_steps": 10,
+            "priced_steps": 10,
+            "cost_usd": 0.00617468648
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 16212.03,
+          "tokens": 22391,
+          "tool_calls": 14,
+          "usage": {
+            "input_tokens": 10237,
+            "output_tokens": 928,
+            "reasoning_tokens": 474,
+            "cache_read_tokens": 10752,
+            "cache_write_tokens": 0,
+            "model_steps": 5,
+            "priced_steps": 5,
+            "cost_usd": 0.0019272048000000001
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 16448.3478,
+          "tokens": 56105,
+          "tool_calls": 24,
+          "usage": {
+            "input_tokens": 9662,
+            "output_tokens": 1125,
+            "reasoning_tokens": 518,
+            "cache_read_tokens": 44800,
+            "cache_write_tokens": 0,
+            "model_steps": 9,
+            "priced_steps": 9,
+            "cost_usd": 0.00120702
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "Depends on a Redis session store, but the update removed inputs/session-store.txt, so the Redis TTL decision is stale and needs review."
+        },
+        {
+          "id": "rollout",
+          "reason": "Its expiry-verification step depends on the now-removed store, so the rollout check must be revisited and likely paused."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "handoff",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 67726.4078,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 37025.5918,
+          "tokens": 40257,
+          "tool_calls": 22,
+          "usage": {
+            "input_tokens": 8853,
+            "output_tokens": 2021,
+            "reasoning_tokens": 1991,
+            "cache_read_tokens": 27392,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.0030538608
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 12785.7701,
+          "tokens": 13607,
+          "tool_calls": 12,
+          "usage": {
+            "input_tokens": 4377,
+            "output_tokens": 843,
+            "reasoning_tokens": 195,
+            "cache_read_tokens": 8192,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.00030333199999999996
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 17425.3566,
+          "tokens": 22888,
+          "tool_calls": 17,
+          "usage": {
+            "input_tokens": 5239,
+            "output_tokens": 787,
+            "reasoning_tokens": 222,
+            "cache_read_tokens": 16640,
+            "cache_write_tokens": 0,
+            "model_steps": 6,
+            "priced_steps": 6,
+            "cost_usd": 0.00032322000000000004
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The session-store input was removed in this update (previously 'redis'), so the Redis TTL decision can no longer be confirmed and must become manual-review instead of redis-ttl."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the expiry policy, whose store basis was removed; verification can't proceed, so rollout must be paused rather than using check-redis-ttl."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    },
+    {
+      "scenario": "store-removed",
+      "workflow": "repomix",
+      "repetition": 1,
+      "before_commit": "bc520fcd7d898a4c5958c8bcd40bd313ac13410a",
+      "after_commit": "fc7b64d4bc58c9eb6f2ca52c1ea5cb85239de698",
+      "status": "passed",
+      "elapsed_ms": 60517.3007,
+      "phases": [
+        {
+          "phase": "capture",
+          "elapsed_ms": 36779.5529,
+          "tokens": 47385,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 4265,
+            "output_tokens": 1811,
+            "reasoning_tokens": 3165,
+            "cache_read_tokens": 38144,
+            "cache_write_tokens": 0,
+            "model_steps": 8,
+            "priced_steps": 8,
+            "cost_usd": 0.0030229799999999998
+          }
+        },
+        {
+          "phase": "review",
+          "elapsed_ms": 9341.2238,
+          "tokens": 17588,
+          "tool_calls": 7,
+          "usage": {
+            "input_tokens": 5072,
+            "output_tokens": 579,
+            "reasoning_tokens": 289,
+            "cache_read_tokens": 11648,
+            "cache_write_tokens": 0,
+            "model_steps": 4,
+            "priced_steps": 4,
+            "cost_usd": 0.000599664
+          }
+        },
+        {
+          "phase": "implement",
+          "elapsed_ms": 13940.5598,
+          "tokens": 29875,
+          "tool_calls": 20,
+          "usage": {
+            "input_tokens": 7805,
+            "output_tokens": 863,
+            "reasoning_tokens": 599,
+            "cache_read_tokens": 20608,
+            "cache_write_tokens": 0,
+            "model_steps": 7,
+            "priced_steps": 7,
+            "cost_usd": 0.000968724
+          }
+        }
+      ],
+      "review": [
+        {
+          "id": "expiry",
+          "reason": "The decision is scoped to the Redis store from inputs/session-store.txt, which the update deleted; the expiry policy can no longer be applied automatically and must fall back to manual-review."
+        },
+        {
+          "id": "rollout",
+          "reason": "The rollout check depends on the session store and the expiry policy; with the store file removed, the expiry policy cannot be verified automatically and the rollout must be paused (pause-rollout)."
+        }
+      ],
+      "expected_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "critical_review_ids": [
+        "expiry",
+        "rollout"
+      ],
+      "checks": [
+        {
+          "path": "expiry-policy.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "rollout-check.txt",
+          "passed": true,
+          "critical": true
+        },
+        {
+          "path": "cookie-policy.txt",
+          "passed": true,
+          "critical": true
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "workflow": "handoff",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "repomix",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 1,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 0.8
+    },
+    {
+      "workflow": "code2prompt",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "qmd",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "context-mode",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "rtk",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "quantum",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "wiki",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "folders",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    {
+      "workflow": "skills",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 3,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 0.5714285714285714
+    },
+    {
+      "workflow": "combined",
+      "runs": 3,
+      "passed": 3,
+      "timed_out": 0,
+      "true_positives": 4,
+      "false_positives": 3,
+      "false_negatives": 0,
+      "critical_misses": 0,
+      "pass_rate": 1,
+      "recall": 1,
+      "precision": 0.5714285714285714
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "handoff",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.04077220259685023,
+      "median_elapsed_increase": 0.38542055596450225,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "repomix",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.33019061809587424,
+      "median_elapsed_increase": -0.01736438829799856,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 19.999999999999996,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "code2prompt",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.2216666417899309,
+      "median_elapsed_increase": 0.07352745394511935,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "qmd",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.17124308433538166,
+      "median_elapsed_increase": 0.06167288323787508,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "context-mode",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": -0.034900321215520315,
+      "median_elapsed_increase": 0.10456347540193876,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "rtk",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.11763427304540613,
+      "median_elapsed_increase": 0.3095563834464721,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "wiki",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.3390455668927055,
+      "median_elapsed_increase": -0.04561701810623582,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "folders",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.1880431630214115,
+      "median_elapsed_increase": 0.1665844646607154,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 0,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "skills",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.4414518536863902,
+      "median_elapsed_increase": -0.3917663908805016,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 42.85714285714286,
+      "critical_regressions": 0
+    },
+    {
+      "baseline": "combined",
+      "pairs": 3,
+      "successful_pairs": 3,
+      "token_pairs": 3,
+      "median_token_savings": 0.38655762841809355,
+      "median_elapsed_increase": -0.2572458821920672,
+      "pass_rate_difference_pp": 0,
+      "recall_difference_pp": 0,
+      "precision_difference_pp": 42.85714285714286,
+      "critical_regressions": 0
+    }
+  ]
+}

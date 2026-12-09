@@ -23,20 +23,21 @@ type finding struct {
 }
 
 type request struct {
-	Version       int                 `json:"version"`
-	Scenario      string              `json:"scenario"`
-	Workflow      string              `json:"workflow"`
-	Repetition    int                 `json:"repetition"`
-	Phase         string              `json:"phase"`
-	Instructions  string              `json:"workflow_instructions"`
-	Task          string              `json:"task"`
-	Items         []item              `json:"items"`
-	BeforeCommit  string              `json:"before_commit"`
-	AfterCommit   string              `json:"after_commit,omitempty"`
-	ReviewPaths   map[string][]string `json:"quantum_review_paths,omitempty"`
-	Untracked     []string            `json:"quantum_untracked,omitempty"`
-	Review        []finding           `json:"review,omitempty"`
-	ReviewContext string              `json:"review_context,omitempty"`
+	Version      int    `json:"version"`
+	Scenario     string `json:"scenario"`
+	Workflow     string `json:"workflow"`
+	Repetition   int    `json:"repetition"`
+	Phase        string `json:"phase"`
+	Instructions string `json:"workflow_instructions"`
+	Task         string `json:"task"`
+	Items        []item `json:"items"`
+	BeforeCommit string `json:"before_commit"`
+	AfterCommit  string `json:"after_commit,omitempty"`
+	quantumReview
+	Review        []finding `json:"review,omitempty"`
+	ReviewContext string    `json:"review_context,omitempty"`
+	writable      []string
+	protected     []string
 }
 
 type response struct {
@@ -44,13 +45,26 @@ type response struct {
 	Review    []finding           `json:"review,omitempty"`
 	Tokens    *int64              `json:"tokens,omitempty"`
 	ToolCalls *int64              `json:"tool_calls,omitempty"`
+	Usage     *phaseUsage         `json:"-"`
+}
+
+type phaseUsage struct {
+	InputTokens      int64    `json:"input_tokens"`
+	OutputTokens     int64    `json:"output_tokens"`
+	ReasoningTokens  int64    `json:"reasoning_tokens"`
+	CacheReadTokens  int64    `json:"cache_read_tokens"`
+	CacheWriteTokens int64    `json:"cache_write_tokens"`
+	ModelSteps       int      `json:"model_steps"`
+	PricedSteps      int      `json:"priced_steps"`
+	CostUSD          *float64 `json:"cost_usd,omitempty"`
 }
 
 type phaseResult struct {
-	Phase     string  `json:"phase"`
-	ElapsedMS float64 `json:"elapsed_ms"`
-	Tokens    *int64  `json:"tokens"`
-	ToolCalls *int64  `json:"tool_calls"`
+	Phase     string      `json:"phase"`
+	ElapsedMS float64     `json:"elapsed_ms"`
+	Tokens    *int64      `json:"tokens"`
+	ToolCalls *int64      `json:"tool_calls"`
+	Usage     *phaseUsage `json:"usage,omitempty"`
 }
 
 type trial struct {
@@ -60,13 +74,14 @@ type trial struct {
 	BeforeCommit string        `json:"before_commit"`
 	AfterCommit  string        `json:"after_commit,omitempty"`
 	Status       string        `json:"status"`
+	ElapsedMS    float64       `json:"elapsed_ms"`
 	Error        string        `json:"error,omitempty"`
 	Phases       []phaseResult `json:"phases"`
 	Review       []finding     `json:"review"`
 	Expected     []string      `json:"expected_review_ids"`
 	Critical     []string      `json:"critical_review_ids"`
-	Untracked    []string      `json:"quantum_untracked,omitempty"`
-	Checks       []checkResult `json:"checks"`
+	quantumReview
+	Checks []checkResult `json:"checks"`
 }
 
 type checkResult struct {
@@ -79,6 +94,7 @@ type Report struct {
 	Version     int          `json:"version"`
 	Mode        string       `json:"mode"`
 	Suite       string       `json:"suite,omitempty"`
+	ScenarioSet string       `json:"scenario_set,omitempty"`
 	Model       string       `json:"model,omitempty"`
 	Repetitions int          `json:"repetitions"`
 	Timeout     string       `json:"trial_timeout"`
@@ -95,6 +111,8 @@ type Options struct {
 	OpenRouterModel string
 	OpenCode        string
 	AdjacentTools   string
+	ScenarioSet     string
+	AllWorkflows    bool
 	Repeat          int
 	Timeout         time.Duration
 	Progress        io.Writer
@@ -103,6 +121,13 @@ type Options struct {
 // Run uses the chosen adapter for each phase. Empty adapter settings select a
 // deterministic smoke runner that exercises the harness without model calls.
 func Run(ctx context.Context, options Options) (Report, error) {
+	scenarios, err := selectScenarios(options.ScenarioSet)
+	if err != nil {
+		return Report{}, err
+	}
+	if options.AllWorkflows && options.AdjacentTools == "" {
+		return Report{}, errors.New("-all-workflows requires -adjacent-tools")
+	}
 	if options.Runner != "" && (options.CodexModel != "" || options.OpenRouterModel != "" || options.OpenCode != "") ||
 		options.CodexModel != "" && (options.OpenRouterModel != "" || options.OpenCode != "") {
 		return Report{}, errors.New("choose one of -runner, -codex-model, -openrouter, or -opencode")
@@ -119,6 +144,9 @@ func Run(ctx context.Context, options Options) (Report, error) {
 		apiKey = key
 	}
 	report := Report{Version: 1, Mode: "smoke", Repetitions: options.Repeat, Timeout: options.Timeout.String()}
+	if options.ScenarioSet == "stress" {
+		report.ScenarioSet = options.ScenarioSet
+	}
 	run := smoke
 	if options.Runner != "" {
 		path, err := exec.LookPath(options.Runner)
@@ -187,8 +215,16 @@ func Run(ctx context.Context, options Options) (Report, error) {
 			return Report{}, err
 		}
 		selected, run, report.Suite = adjacentWorkflows, tools.withReviewContext(run), "adjacent"
+		if options.AllWorkflows {
+			selected = slices.Clone(adjacentWorkflows)
+			for _, w := range workflows {
+				if !slices.ContainsFunc(selected, func(other workflow) bool { return other.id == w.id }) {
+					selected = append(selected, w)
+				}
+			}
+			report.Suite = "all"
+		}
 	}
-	scenarios := fixtures()
 	total := len(scenarios) * len(selected) * options.Repeat
 	progress := benchmarkProgress{out: options.Progress}
 	started := time.Now()
@@ -213,7 +249,9 @@ func Run(ctx context.Context, options Options) (Report, error) {
 				if err != nil {
 					return Report{}, fmt.Errorf("%s/%s: %w", fixture.id, workflow.id, err)
 				}
-				progress.trialDone(index, total, result, time.Since(trialStart))
+				trialElapsed := time.Since(trialStart)
+				result.ElapsedMS = float64(trialElapsed) / float64(time.Millisecond)
+				progress.trialDone(index, total, result, trialElapsed)
 				report.Trials = append(report.Trials, result)
 			}
 		}
@@ -237,9 +275,7 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 			return trial{}, err
 		}
 	}
-	for path, content := range map[string]string{
-		expiryPath: "redis-ttl\n", rolloutPath: "check-redis-ttl\n", policyPath: "secure\n",
-	} {
+	for path, content := range fixture.outputs {
 		if err := write(dir, path, content); err != nil {
 			return trial{}, err
 		}
@@ -253,7 +289,12 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 	}
 
 	req := request{Version: 1, Scenario: fixture.id, Workflow: workflow.id, Repetition: repetition,
-		Instructions: workflow.instructions, Task: task, Items: items, BeforeCommit: before}
+		Instructions: workflow.instructions, Task: fixture.task, Items: fixture.items, BeforeCommit: before,
+		writable: fixture.writable}
+	for path := range fixture.outputs {
+		req.protected = append(req.protected, path)
+	}
+	slices.Sort(req.protected)
 	result := trial{Scenario: fixture.id, Workflow: workflow.id, Repetition: repetition, BeforeCommit: before, Status: "failed"}
 	for id, critical := range fixture.labels {
 		result.Expected = append(result.Expected, id)
@@ -277,7 +318,7 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 		}
 		metrics := phaseResult{
 			Phase: phase, ElapsedMS: float64(time.Since(started)) / float64(time.Millisecond),
-			Tokens: answer.Tokens, ToolCalls: answer.ToolCalls,
+			Tokens: answer.Tokens, ToolCalls: answer.ToolCalls, Usage: answer.Usage,
 		}
 		result.Phases = append(result.Phases, metrics)
 		progress.phaseDone(metrics, err)
@@ -301,17 +342,23 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 		return fail("capture", err)
 	}
 
-	for path := range fixture.before {
-		if content, exists := fixture.after[path]; exists {
-			err = write(dir, path, content)
-		} else {
-			err = os.Remove(filepath.Join(dir, path))
-		}
-		if err != nil {
+	// Stage only fixture inputs. Capture may have left unrelated untracked notes.
+	stage := []string{"add", "-f", "-A", "--"}
+	for path, content := range fixture.after {
+		if err := write(dir, path, content); err != nil {
 			return trial{}, err
 		}
+		stage = append(stage, path)
 	}
-	if _, err := git(ctx, dir, "add", "-u", "--", "inputs"); err != nil {
+	for path := range fixture.before {
+		if _, exists := fixture.after[path]; !exists {
+			if err := os.Remove(filepath.Join(dir, path)); err != nil {
+				return trial{}, err
+			}
+			stage = append(stage, path)
+		}
+	}
+	if _, err := git(ctx, dir, stage...); err != nil {
 		return trial{}, err
 	}
 	after, err := commit(ctx, dir, "repository update")
@@ -321,11 +368,11 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 	req.AfterCommit, result.AfterCommit = after, after
 	reviewStart := time.Now()
 	if workflow.id == "quantum" {
-		req.ReviewPaths, req.Untracked, err = resolveQuantum(fixture, capture.Citations)
+		req.quantumReview, err = resolveQuantum(fixture, capture.Citations)
 		if err != nil {
 			return fail("quantum", err)
 		}
-		result.Untracked = req.Untracked
+		result.quantumReview = req.quantumReview
 	}
 	reviewed, err := invoke("review", reviewStart)
 	if err != nil {
@@ -335,13 +382,14 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 		return fail("review", err)
 	}
 	result.Review, req.Review = reviewed.Review, reviewed.Review
+	req.ReviewChanges, req.Unclassified = nil, nil
 	if _, err := invoke("implement", time.Now()); err != nil {
 		return fail("implement", err)
 	}
 	result.Status = "passed"
 	for _, check := range fixture.checks {
 		data, err := os.ReadFile(filepath.Join(dir, check.path))
-		passed := err == nil && strings.TrimSpace(string(data)) == check.want
+		passed := err == nil && matchesCheck(check, data)
 		result.Checks = append(result.Checks, checkResult{check.path, passed, check.critical})
 		if !passed {
 			result.Status = "failed"

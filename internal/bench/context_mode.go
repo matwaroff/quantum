@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func (tools adjacentTools) contextModeSearch(ctx context.Context, dir string) (string, error) {
+func (tools adjacentTools) contextModeSearch(ctx context.Context, dir string, queries []string) (string, error) {
 	cmd := adjacentCommand(ctx, dir, tools.node, tools.contextMode, "--agent", "opencode")
 	var diagnostics bytes.Buffer
 	cmd.Stderr = &diagnostics
@@ -27,7 +27,7 @@ func (tools adjacentTools) contextModeSearch(ctx context.Context, dir string) (s
 		return "", err
 	}
 	client := contextModeClient{in: json.NewEncoder(in), out: json.NewDecoder(out)}
-	text, searchErr := client.search()
+	text, searchErr := client.search(queries)
 	// The MCP server is long-lived. Its tool replies determine success.
 	cmd.Process.Kill()
 	cmd.Wait()
@@ -43,7 +43,7 @@ type contextModeClient struct {
 	id  int
 }
 
-func (client *contextModeClient) search() (string, error) {
+func (client *contextModeClient) search(queries []string) (string, error) {
 	if _, err := client.call("initialize", map[string]any{
 		"protocolVersion": "2024-11-05",
 		"capabilities":    map[string]any{},
@@ -60,7 +60,7 @@ func (client *contextModeClient) search() (string, error) {
 		return "", err
 	}
 	return client.call("tools/call", map[string]any{
-		"name": "ctx_search", "arguments": map[string]any{"queries": noteQueries, "scope": "session"},
+		"name": "ctx_search", "arguments": map[string]any{"queries": queries, "scope": "session"},
 	})
 }
 

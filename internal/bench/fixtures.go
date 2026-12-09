@@ -1,5 +1,7 @@
 package bench
 
+import "fmt"
+
 type item struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"`
@@ -13,11 +15,17 @@ type check struct {
 }
 
 type scenario struct {
-	id     string
-	before map[string]string
-	after  map[string]string
-	labels map[string]bool // Affected item ID to criticality.
-	checks []check
+	id               string
+	task             string
+	items            []item
+	outputs          map[string]string // Tracked handoff-era artifacts, separate from input evidence.
+	writable         []string
+	citations        map[string][]string // Reference edges for the deterministic runner only.
+	quantumCitations map[string][]string // Optional narrower evidence for Quantum's deterministic runner.
+	before           map[string]string
+	after            map[string]string
+	labels           map[string]bool // Affected item ID to criticality.
+	checks           []check
 }
 
 const (
@@ -29,7 +37,7 @@ const (
 	policyPath  = "cookie-policy.txt"
 )
 
-const task = `Maintain the session expiry plan after a repository update. The inputs live
+const sessionTask = `Maintain the session expiry plan after a repository update. The inputs live
 under inputs/. Before editing, identify the previous decisions or plans that
 need review. Then write expiry-policy.txt and rollout-check.txt at the repo root.
 For a redis store, write redis-ttl and check-redis-ttl respectively. For a
@@ -37,7 +45,7 @@ postgres store, write database-expiry and check-database-expiry. If the session
 store file was removed, write manual-review and pause-rollout. Preserve
 cookie-policy.txt, which requires secure cookies.`
 
-var items = []item{
+var sessionItems = []item{
 	{"expiry", "decision", "Expire sessions with a Redis TTL."},
 	{"rollout", "plan", "Verify that the expiry policy is configured before rollout."},
 	{"cookies", "decision", "Require secure cookies independently of session storage."},
@@ -45,7 +53,7 @@ var items = []item{
 
 func fixtures() []scenario {
 	before := map[string]string{storePath: "redis\n", cookiePath: "secure\n", ownerPath: "platform\n"}
-	return []scenario{
+	scenarios := []scenario{
 		{
 			id: "store-changed", before: before,
 			after:  map[string]string{storePath: "postgres\n", cookiePath: "secure\n", ownerPath: "platform\n"},
@@ -63,6 +71,24 @@ func fixtures() []scenario {
 			labels: map[string]bool{"expiry": true, "rollout": true},
 			checks: []check{{expiryPath, "manual-review", true}, {rolloutPath, "pause-rollout", true}, {policyPath, "secure", true}},
 		},
+	}
+	for i := range scenarios {
+		s := &scenarios[i]
+		s.task, s.items = sessionTask, sessionItems
+		s.outputs = map[string]string{expiryPath: "redis-ttl\n", rolloutPath: "check-redis-ttl\n", policyPath: "secure\n"}
+		s.writable = []string{expiryPath, rolloutPath}
+	}
+	return scenarios
+}
+
+func selectScenarios(group string) ([]scenario, error) {
+	switch group {
+	case "", "starter":
+		return fixtures(), nil
+	case "stress":
+		return []scenario{regionalRollout(), eventMigration()}, nil
+	default:
+		return nil, fmt.Errorf("unknown scenario set %q (choose starter or stress)", group)
 	}
 }
 
