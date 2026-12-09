@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"quantum/internal/gitevidence"
 )
 
 // The test binary can double as a subprocess adapter without model access.
@@ -194,6 +196,19 @@ func TestCodexImplementationUsageWithPlainTextResponse(t *testing.T) {
 	got, err := parseCodex([]byte(events), structured)
 	if err != nil || got.Tokens == nil || *got.Tokens != 100 || got.ToolCalls == nil || *got.ToolCalls != 1 {
 		t.Fatal(got, err)
+	}
+}
+
+func TestQuantumCapturePromptUsesOnlyInitialEvidence(t *testing.T) {
+	req := request{
+		Phase: "capture", Workflow: "quantum", Scenario: "store-removed",
+		Task: sessionTask, Items: sessionItems,
+		SourceCandidates: []gitevidence.Candidate{{Path: storePath, Preview: "redis"}},
+	}
+	payload, err := marshalAgentRequest(req)
+	if err != nil || strings.Contains(string(payload), req.Scenario) || strings.Contains(string(payload), "task") ||
+		!strings.Contains(string(payload), storePath) || !strings.Contains(string(payload), "redis") {
+		t.Fatalf("unexpected capture payload: %s (%v)", payload, err)
 	}
 }
 

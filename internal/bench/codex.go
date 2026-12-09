@@ -13,6 +13,8 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"quantum/internal/gitevidence"
 )
 
 const DefaultOpenRouterModel = "deepseek/deepseek-v4.1-flash-1017"
@@ -59,8 +61,7 @@ const codexSchema = `{
 
 const agentInstructions = `This is a local benchmark on a fixture Git repository.
 Work only inside the current repository using the assigned workflow.
-Do not commit. The request below describes the task, previous
-items, and phase.
+Do not commit. Follow the instructions for the current phase.
 `
 
 func agentPhaseInstructions(req request) (string, bool) {
@@ -71,7 +72,7 @@ func agentPhaseInstructions(req request) (string, bool) {
 			if req.hasCapturePreviews() {
 				catalogue = "The complete input file list and its text are already in source_candidates. Answer directly from that catalogue without tool calls. "
 			}
-			return catalogue + "The task describes a later phase. " +
+			return catalogue + "Base each citation on the committed snapshot in the catalogue. " +
 				"Return an empty review array and citations for every item. Use exact inputs/ paths or other item IDs. When a conclusion relies on an exact input path missing from the catalogue, cite absent:inputs/optional.json. " +
 				"For a particular JSON value, cite json:inputs/file.json#/field with its exact JSON pointer. " +
 				"For a consumer route chosen from its supported versions and a published event registry, cite event-route:inputs/consumer.json#inputs/registry.json using both exact paths. " +
@@ -95,6 +96,14 @@ func agentPhaseInstructions(req request) (string, bool) {
 }
 
 func marshalAgentRequest(req request) ([]byte, error) {
+	if req.Phase == "capture" && req.Workflow == "quantum" {
+		// The scenario name and implementation task can describe a later Git
+		// change. Capture should rely exclusively on the initial snapshot.
+		return json.Marshal(struct {
+			Items            []item                  `json:"items"`
+			SourceCandidates []gitevidence.Candidate `json:"source_candidates"`
+		}{req.Items, req.SourceCandidates})
+	}
 	if len(req.ReviewChanges) != 0 {
 		req.ReviewPaths = nil
 		return json.Marshal(req)
