@@ -74,11 +74,15 @@ func openCodeConfig(req request) []byte {
 	}
 	rules := []rule{
 		{"*", "*", "deny"},
-		{"read", "*", "allow"},
-		{"read", ".git", "deny"},
-		{"read", ".git/*", "deny"},
-		{"glob", "*", "allow"},
-		{"grep", "*", "allow"},
+	}
+	if !req.hasCapturePreviews() {
+		rules = append(rules,
+			rule{"read", "*", "allow"},
+			rule{"read", ".git", "deny"},
+			rule{"read", ".git/*", "deny"},
+			rule{"glob", "*", "allow"},
+			rule{"grep", "*", "allow"},
+		)
 	}
 	switch req.Phase {
 	case "capture":

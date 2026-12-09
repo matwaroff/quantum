@@ -14,7 +14,7 @@ const usage = `Usage: quantum <command>
   record  Record a fact, decision, or plan from JSON on stdin
   read    Read the latest or an exact revision
   resolve List current entries and the review queue for a scope
-  git     Track and refresh evidence from committed Git files
+  git     Capture, track, and refresh evidence from committed Git files
   demo    Show the storage migration example
   bench   Run the benchmark`
 
@@ -30,7 +30,7 @@ func main() {
 	case "record", "read", "resolve":
 		err = knowledgeCommand(args[0], args[1:], os.Stdin, os.Stdout)
 	case "git":
-		err = gitCommand(args[1:], os.Stdout)
+		err = gitCommand(args[1:], os.Stdin, os.Stdout)
 	case "demo":
 		if len(args) != 1 {
 			usageError()

@@ -24,11 +24,41 @@ type GitRefresh struct {
 
 type gitCheckpoint struct {
 	gitevidence.Snapshot
-	Unclassified []string `json:"unclassified,omitempty"`
+	Unclassified    []string            `json:"unclassified,omitempty"`
+	SelectionInputs map[string][]string `json:"selection_inputs,omitempty"`
+	Unresolved      map[string][]string `json:"unresolved,omitempty"`
 }
 
 // TrackGit binds an evidence ID to a file, its expected absence, or a selected value.
 func TrackGit(ctx context.Context, db, scope, id, path string, snapshot gitevidence.Snapshot, absent bool, selection *quantum.GitSelection) (quantum.Ref, error) {
+	var ref quantum.Ref
+	err := update(db, func(tx *writeTx) error {
+		checkpoint, err := tx.gitCheckpoint(scope, snapshot.Repository)
+		if err != nil {
+			return err
+		}
+		if checkpoint.Commit != "" && checkpoint.Commit != snapshot.Commit {
+			return fmt.Errorf("scope %q is at commit %s. Refresh the scope before tracking a file at %s", scope, checkpoint.Commit, snapshot.Commit)
+		}
+		pending := pathSet(checkpoint.Unclassified)
+		ref, err = tx.trackGit(ctx, scope, id, path, snapshot, absent, selection, &checkpoint, pending)
+		if err != nil {
+			return err
+		}
+		checkpoint.Snapshot = snapshot
+		checkpoint.Unclassified = sortedPaths(pending)
+		return tx.saveGitCheckpoint(scope, checkpoint)
+	})
+	if err != nil {
+		return quantum.Ref{}, err
+	}
+	return ref, nil
+}
+
+func (tx *writeTx) trackGit(ctx context.Context, scope, id, path string, snapshot gitevidence.Snapshot, absent bool, selection *quantum.GitSelection, checkpoint *gitCheckpoint, pending map[string]bool) (quantum.Ref, error) {
+	if err := ctx.Err(); err != nil {
+		return quantum.Ref{}, err
+	}
 	if selection != nil {
 		if absent {
 			return quantum.Ref{}, errors.New("a value selection cannot be tracked with -absent")
@@ -37,15 +67,26 @@ func TrackGit(ctx context.Context, db, scope, id, path string, snapshot gitevide
 			return quantum.Ref{}, err
 		}
 	}
+	previous, lookupErr := tx.runtime.Latest(id)
+	if lookupErr == nil && previous.Scope == scope && previous.Git != nil && previous.Git.Path == path &&
+		sameSelection(previous.Git.Selection, selection) {
+		if err := checkPresence(path, previous.Git.Blob, snapshot.Commit, absent); err != nil {
+			return quantum.Ref{}, err
+		}
+		if selection != nil && previous.Git.Selection.Value == "" {
+			return quantum.Ref{}, fmt.Errorf("%w: %s", gitevidence.ErrUnavailable, previous.Text)
+		}
+		return quantum.Ref{ID: previous.ID, Revision: previous.Revision}, nil
+	}
 	blob, err := snapshot.Blob(ctx, path)
 	if err != nil {
 		return quantum.Ref{}, err
 	}
-	if blob == "" && !absent {
-		return quantum.Ref{}, fmt.Errorf("no tracked file %q at commit %s", path, snapshot.Commit)
+	if err := checkPresence(path, blob, snapshot.Commit, absent); err != nil {
+		return quantum.Ref{}, err
 	}
-	if blob != "" && absent {
-		return quantum.Ref{}, fmt.Errorf("expected %q to be absent at commit %s, but a file exists", path, snapshot.Commit)
+	if lookupErr == nil {
+		return quantum.Ref{}, fmt.Errorf("evidence ID %q is already in use", id)
 	}
 	entry, err := gitEntry(ctx, scope, id, path, blob, snapshot, selection)
 	if err != nil {
@@ -54,43 +95,27 @@ func TrackGit(ctx context.Context, db, scope, id, path string, snapshot gitevide
 	if absent {
 		entry.Text = fmt.Sprintf("Git file %q is absent", path)
 	}
-	var ref quantum.Ref
-	err = update(db, func(tx *writeTx) error {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		checkpoint, err := tx.gitCheckpoint(scope, snapshot.Repository)
-		if err != nil {
-			return err
-		}
-		if checkpoint.Commit != "" && checkpoint.Commit != snapshot.Commit {
-			return fmt.Errorf("scope %q is at commit %s. Refresh the scope before tracking a file at %s", scope, checkpoint.Commit, snapshot.Commit)
-		}
-		if previous, err := tx.runtime.Latest(id); err == nil {
-			if previous.Scope != scope || previous.Git == nil || previous.Git.Path != path ||
-				!sameSelection(previous.Git.Selection, selection) {
-				return fmt.Errorf("evidence ID %q is already in use", id)
-			}
-			ref = quantum.Ref{ID: previous.ID, Revision: previous.Revision}
-			return nil
-		}
-		ref, err = tx.record(entry)
-		if err != nil {
-			return err
-		}
-		pending := pathSet(checkpoint.Unclassified)
-		classifyPaths(pending, entry.Git)
-		return tx.saveGitCheckpoint(scope, gitCheckpoint{Snapshot: snapshot, Unclassified: sortedPaths(pending)})
-	})
+	ref, err := tx.record(entry)
 	if err != nil {
 		return quantum.Ref{}, err
 	}
+	checkpoint.classify(pending, id, entry.Git)
 	return ref, nil
+}
+
+func checkPresence(path, blob, commit string, absent bool) error {
+	if blob == "" && !absent {
+		return fmt.Errorf("%w: no tracked file %q at commit %s", gitevidence.ErrUnavailable, path, commit)
+	}
+	if blob != "" && absent {
+		return fmt.Errorf("%w: expected %q to be absent at commit %s, but a file exists", gitevidence.ErrUnavailable, path, commit)
+	}
+	return nil
 }
 
 // RefreshGit records changed evidence and advances the scope together.
 func RefreshGit(ctx context.Context, db, scope string, snapshot gitevidence.Snapshot) (GitRefresh, error) {
-	result := GitRefresh{Commit: snapshot.Commit, Changed: []quantum.Ref{}, Unchanged: []quantum.Ref{}}
+	var result GitRefresh
 	err := update(db, func(tx *writeTx) error {
 		checkpoint, err := tx.gitCheckpoint(scope, snapshot.Repository)
 		if err != nil {
@@ -99,58 +124,78 @@ func RefreshGit(ctx context.Context, db, scope string, snapshot gitevidence.Snap
 		if checkpoint.Commit == "" {
 			return fmt.Errorf("scope %q has no tracked Git files", scope)
 		}
-		if err := snapshot.RequireDescendant(ctx, checkpoint.Commit); err != nil {
+		advance := checkpoint.Commit != snapshot.Commit
+		result, err = tx.refreshGit(ctx, scope, snapshot, &checkpoint)
+		if err != nil || !advance {
 			return err
 		}
-		added, removed, err := snapshot.ChangedPaths(ctx, checkpoint.Commit)
-		if err != nil {
-			return err
-		}
-		pending := pathSet(checkpoint.Unclassified)
-		for _, path := range added {
-			pending[path] = true
-		}
-		for _, path := range removed {
-			delete(pending, path)
-		}
-		for _, previous := range tx.runtime.GitFacts(scope) {
-			path := previous.Git.Path
-			blob, err := snapshot.Blob(ctx, path)
-			if err != nil {
-				return err
-			}
-			selection := previous.Git.Selection
-			if selection == nil && blob == previous.Git.Blob {
-				classifyPaths(pending, previous.Git)
-				result.Unchanged = append(result.Unchanged, quantum.Ref{ID: previous.ID, Revision: previous.Revision})
-				continue
-			}
-			entry, err := gitEntry(ctx, scope, previous.ID, path, blob, snapshot, selection)
-			if err != nil && !errors.Is(err, gitevidence.ErrUnavailable) {
-				return err
-			}
-			classifyPaths(pending, entry.Git)
-			if selection != nil && entry.Git.Selection.Value == selection.Value &&
-				(selection.Value != "" || entry.Text == previous.Text) {
-				result.Unchanged = append(result.Unchanged, quantum.Ref{ID: previous.ID, Revision: previous.Revision})
-				continue
-			}
-			ref, err := tx.record(entry)
-			if err != nil {
-				return err
-			}
-			result.Changed = append(result.Changed, ref)
-		}
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		result.Unclassified = sortedPaths(pending)
-		return tx.saveGitCheckpoint(scope, gitCheckpoint{Snapshot: snapshot, Unclassified: result.Unclassified})
+		return tx.saveGitCheckpoint(scope, checkpoint)
 	})
 	if err != nil {
 		return GitRefresh{}, err
 	}
 	return result, nil
+}
+
+func (tx *writeTx) refreshGit(ctx context.Context, scope string, snapshot gitevidence.Snapshot, checkpoint *gitCheckpoint) (GitRefresh, error) {
+	result := GitRefresh{Commit: snapshot.Commit, Changed: []quantum.Ref{}, Unchanged: []quantum.Ref{}}
+	if err := snapshot.RequireDescendant(ctx, checkpoint.Commit); err != nil {
+		return result, err
+	}
+	delta, err := snapshot.ChangedPaths(ctx, checkpoint.Commit)
+	if err != nil {
+		return result, err
+	}
+	pending := pathSet(checkpoint.Unclassified)
+	for path, status := range delta {
+		switch status {
+		case 'A':
+			pending[path] = true
+		case 'D':
+			delete(pending, path)
+		}
+	}
+	for _, previous := range tx.runtime.GitFacts(scope) {
+		ref := quantum.Ref{ID: previous.ID, Revision: previous.Revision}
+		evidence := previous.Git
+		inputs, known := checkpoint.SelectionInputs[previous.ID]
+		affected := delta[evidence.Path] != 0 || slices.ContainsFunc(inputs, func(path string) bool { return delta[path] != 0 })
+		// Older checkpoints did not save current selector inputs. Rebuild
+		// their coverage on the first advance, even when the delta is empty.
+		legacy := evidence.Selection != nil && !known && checkpoint.Commit != snapshot.Commit
+		if !affected && !legacy {
+			result.Unchanged = append(result.Unchanged, ref)
+			continue
+		}
+		blob, err := snapshot.Blob(ctx, evidence.Path)
+		if err != nil {
+			return result, err
+		}
+		selection := evidence.Selection
+		if selection == nil && blob == evidence.Blob {
+			result.Unchanged = append(result.Unchanged, ref)
+			continue
+		}
+		entry, err := gitEntry(ctx, scope, previous.ID, evidence.Path, blob, snapshot, selection)
+		if err != nil && !errors.Is(err, gitevidence.ErrUnavailable) {
+			return result, err
+		}
+		checkpoint.classify(pending, previous.ID, entry.Git)
+		if selection != nil && entry.Git.Selection.Value == selection.Value &&
+			(selection.Value != "" || entry.Text == previous.Text) {
+			result.Unchanged = append(result.Unchanged, ref)
+			continue
+		}
+		ref, err = tx.record(entry)
+		if err != nil {
+			return result, err
+		}
+		result.Changed = append(result.Changed, ref)
+	}
+	checkpoint.Snapshot = snapshot
+	checkpoint.Unclassified = sortedPaths(pending)
+	result.Unclassified = checkpoint.Unclassified
+	return result, ctx.Err()
 }
 
 func readGitCheckpoint(tx *bbolt.Tx, scope string) (gitCheckpoint, error) {
@@ -209,12 +254,18 @@ func sortedPaths(set map[string]bool) []string {
 	return paths
 }
 
-func classifyPaths(pending map[string]bool, evidence *quantum.GitEvidence) {
+func (checkpoint *gitCheckpoint) classify(pending map[string]bool, id string, evidence *quantum.GitEvidence) {
 	delete(pending, evidence.Path)
 	if evidence.Selection != nil {
+		inputs := make([]string, 0, len(evidence.Selection.Inputs))
 		for _, input := range evidence.Selection.Inputs {
 			delete(pending, input.Path)
+			inputs = append(inputs, input.Path)
 		}
+		if checkpoint.SelectionInputs == nil {
+			checkpoint.SelectionInputs = make(map[string][]string)
+		}
+		checkpoint.SelectionInputs[id] = inputs
 	}
 }
 

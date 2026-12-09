@@ -96,9 +96,7 @@ func Resolve(path, scope string) (quantum.Resolution, error) {
 	if err != nil {
 		return quantum.Resolution{}, err
 	}
-	result := runtime.Resolve(scope)
-	result.Unclassified = checkpoint.Unclassified
-	return result, nil
+	return checkpoint.resolve(runtime, scope), nil
 }
 
 func load(path, scope string) (*quantum.Runtime, gitCheckpoint, error) {

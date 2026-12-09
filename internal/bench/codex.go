@@ -58,8 +58,8 @@ const codexSchema = `{
 }`
 
 const agentInstructions = `This is a local benchmark on a fixture Git repository.
-Work only inside the current repository using local tools and the assigned
-workflow. Do not commit. The request below describes the task, previous
+Work only inside the current repository using the assigned workflow.
+Do not commit. The request below describes the task, previous
 items, and phase.
 `
 
@@ -67,8 +67,12 @@ func agentPhaseInstructions(req request) (string, bool) {
 	switch req.Phase {
 	case "capture":
 		if req.Workflow == "quantum" {
-			return "Read the current inputs without editing any files. The task describes a later phase. Return an empty review array and a citation for each item. " +
-				"Use exact repository-relative inputs/ paths or IDs of other items. When a conclusion relies on a file being absent, verify its absence and cite absent:inputs/optional.json using its exact path. " +
+			catalogue := "Choose citations using source_candidates, the complete list of committed files under inputs/. Read files only when their previews are missing and you need their contents. "
+			if req.hasCapturePreviews() {
+				catalogue = "The complete input file list and its text are already in source_candidates. Answer directly from that catalogue without tool calls. "
+			}
+			return catalogue + "The task describes a later phase. " +
+				"Return an empty review array and citations for every item. Use exact inputs/ paths or other item IDs. When a conclusion relies on an exact input path missing from the catalogue, cite absent:inputs/optional.json. " +
 				"For a particular JSON value, cite json:inputs/file.json#/field with its exact JSON pointer. " +
 				"For a consumer route chosen from its supported versions and a published event registry, cite event-route:inputs/consumer.json#inputs/registry.json using both exact paths. " +
 				"That evidence tracks the selected version, topic and key. Use a selector in place of a whole-file citation when it captures the conclusion's dependency. " +
@@ -78,7 +82,7 @@ func agentPhaseInstructions(req request) (string, bool) {
 		return "Read the current inputs. The task describes a later phase. Your only deliverable now is the workflow handoff, saved as new untracked files. Leave all existing files unchanged. Verify the handoff exists before returning a short summary.\n", false
 	case "review":
 		instructions := "Use the assigned workflow and inspect the evidence for the change without editing files. The task describes a later phase. Return every prior item needing review with its ID and a brief reason, and an empty citations array.\n"
-		if req.Workflow == "quantum" && (len(req.ReviewChanges) != 0 || len(req.Unclassified) != 0) {
+		if req.Workflow == "quantum" {
 			instructions += "Start with quantum_review_changes grouped by item. Compare the before and after values, then inspect Git or files where more context is needed. Check untracked items and inspect any quantum_unclassified added paths for impact on prior items.\n"
 		}
 		return instructions, true

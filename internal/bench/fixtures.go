@@ -87,8 +87,10 @@ func selectScenarios(group string) ([]scenario, error) {
 		return fixtures(), nil
 	case "stress":
 		return []scenario{regionalRollout(), eventMigration()}, nil
+	case "all":
+		return append(fixtures(), regionalRollout(), eventMigration()), nil
 	default:
-		return nil, fmt.Errorf("unknown scenario set %q (choose starter or stress)", group)
+		return nil, fmt.Errorf("unknown scenario set %q (choose starter, stress, or all)", group)
 	}
 }
 

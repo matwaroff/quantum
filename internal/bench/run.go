@@ -11,10 +11,14 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"slices"
 	"strings"
 	"time"
+
+	"quantum/internal/gitevidence"
+	"quantum/internal/store"
 )
 
 type finding struct {
@@ -34,10 +38,11 @@ type request struct {
 	BeforeCommit string `json:"before_commit"`
 	AfterCommit  string `json:"after_commit,omitempty"`
 	quantumReview
-	Review        []finding `json:"review,omitempty"`
-	ReviewContext string    `json:"review_context,omitempty"`
-	writable      []string
-	protected     []string
+	Review           []finding               `json:"review,omitempty"`
+	ReviewContext    string                  `json:"review_context,omitempty"`
+	SourceCandidates []gitevidence.Candidate `json:"source_candidates,omitempty"`
+	writable         []string
+	protected        []string
 }
 
 type response struct {
@@ -46,6 +51,11 @@ type response struct {
 	Tokens    *int64              `json:"tokens,omitempty"`
 	ToolCalls *int64              `json:"tool_calls,omitempty"`
 	Usage     *phaseUsage         `json:"-"`
+}
+
+func (req request) hasCapturePreviews() bool {
+	return req.Phase == "capture" && req.Workflow == "quantum" && len(req.SourceCandidates) != 0 &&
+		!slices.ContainsFunc(req.SourceCandidates, func(source gitevidence.Candidate) bool { return source.Preview == "" })
 }
 
 type phaseUsage struct {
@@ -77,6 +87,7 @@ type trial struct {
 	ElapsedMS    float64       `json:"elapsed_ms"`
 	Error        string        `json:"error,omitempty"`
 	Phases       []phaseResult `json:"phases"`
+	WarmCapture  *phaseResult  `json:"warm_capture,omitempty"`
 	Review       []finding     `json:"review"`
 	Expected     []string      `json:"expected_review_ids"`
 	Critical     []string      `json:"critical_review_ids"`
@@ -112,6 +123,7 @@ type Options struct {
 	OpenCode        string
 	AdjacentTools   string
 	ScenarioSet     string
+	Workflow        string
 	AllWorkflows    bool
 	Repeat          int
 	Timeout         time.Duration
@@ -144,7 +156,7 @@ func Run(ctx context.Context, options Options) (Report, error) {
 		apiKey = key
 	}
 	report := Report{Version: 1, Mode: "smoke", Repetitions: options.Repeat, Timeout: options.Timeout.String()}
-	if options.ScenarioSet == "stress" {
+	if options.ScenarioSet == "stress" || options.ScenarioSet == "all" {
 		report.ScenarioSet = options.ScenarioSet
 	}
 	run := smoke
@@ -224,6 +236,13 @@ func Run(ctx context.Context, options Options) (Report, error) {
 			}
 			report.Suite = "all"
 		}
+	}
+	if options.Workflow != "" {
+		index := slices.IndexFunc(selected, func(w workflow) bool { return w.id == options.Workflow })
+		if index < 0 {
+			return Report{}, fmt.Errorf("workflow %q is unavailable in the selected suite", options.Workflow)
+		}
+		selected = []workflow{selected[index]}
 	}
 	total := len(scenarios) * len(selected) * options.Repeat
 	progress := benchmarkProgress{out: options.Progress}
@@ -308,10 +327,41 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 	budget, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	deadline, _ := budget.Deadline()
+	db := filepath.Join(dir, ".git", "quantum.db")
+	var cold store.GitCapture
+	runPhase := func() (response, error) {
+		if req.Phase != "capture" {
+			return run(budget, dir, req)
+		}
+		var snapshot gitevidence.Snapshot
+		if workflow.id == "quantum" {
+			var err error
+			snapshot, err = gitevidence.Open(budget, dir, before)
+			if err != nil {
+				return response{}, err
+			}
+			req.SourceCandidates, err = snapshot.Candidates(budget, "inputs")
+			if err != nil {
+				return response{}, err
+			}
+			defer func() { req.SourceCandidates = nil }()
+		}
+		answer, err := run(budget, dir, req)
+		if err != nil {
+			return answer, err
+		}
+		if err := unchanged(budget, dir, before); err != nil {
+			return answer, err
+		}
+		if workflow.id == "quantum" {
+			cold, err = store.CaptureGit(budget, db, fixture.id, snapshot, captureItems(fixture.items, answer.Citations))
+		}
+		return answer, err
+	}
 	invoke := func(phase string, started time.Time) (response, error) {
 		req.Phase = phase
 		stopHeartbeat := progress.phaseStarted(phase, started, deadline)
-		answer, err := run(budget, dir, req)
+		answer, err := runPhase()
 		stopHeartbeat()
 		if budgetErr := budget.Err(); budgetErr != nil {
 			err = budgetErr
@@ -334,12 +384,26 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 		result.Error = phase + ": " + err.Error()
 		return result, nil
 	}
-	capture, err := invoke("capture", time.Now())
-	if err != nil {
+	if _, err := invoke("capture", time.Now()); err != nil {
 		return fail("capture", err)
 	}
-	if err := unchanged(budget, dir, before); err != nil {
-		return fail("capture", err)
+	if workflow.id == "quantum" {
+		started := time.Now()
+		snapshot, err := gitevidence.Open(budget, dir, before)
+		if err != nil {
+			return fail("warm capture", err)
+		}
+		warm, err := store.CaptureGit(budget, db, fixture.id, snapshot, nil)
+		result.WarmCapture = &phaseResult{
+			Phase: "warm_capture", ElapsedMS: float64(time.Since(started)) / float64(time.Millisecond),
+			Tokens: new(int64), ToolCalls: new(int64), Usage: &phaseUsage{CostUSD: new(float64)},
+		}
+		if err != nil {
+			return fail("warm capture", err)
+		}
+		if !reflect.DeepEqual(cold, warm) {
+			return fail("warm capture", errors.New("repeated capture changed the recorded resolution"))
+		}
 	}
 
 	// Stage only fixture inputs. Capture may have left unrelated untracked notes.
@@ -368,10 +432,15 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 	req.AfterCommit, result.AfterCommit = after, after
 	reviewStart := time.Now()
 	if workflow.id == "quantum" {
-		req.quantumReview, err = resolveQuantum(fixture, capture.Citations)
+		snapshot, err := gitevidence.Open(budget, dir, after)
 		if err != nil {
 			return fail("quantum", err)
 		}
+		refreshed, err := store.CaptureGit(budget, db, fixture.id, snapshot, nil)
+		if err != nil {
+			return fail("quantum", err)
+		}
+		req.quantumReview = reviewFromCapture(refreshed, fixture.items)
 		result.quantumReview = req.quantumReview
 	}
 	reviewed, err := invoke("review", reviewStart)
@@ -382,7 +451,7 @@ func runTrial(ctx context.Context, run adapter, timeout time.Duration, fixture s
 		return fail("review", err)
 	}
 	result.Review, req.Review = reviewed.Review, reviewed.Review
-	req.ReviewChanges, req.Unclassified = nil, nil
+	req.quantumReview = quantumReview{}
 	if _, err := invoke("implement", time.Now()); err != nil {
 		return fail("implement", err)
 	}

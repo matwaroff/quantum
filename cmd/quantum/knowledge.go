@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -120,13 +121,28 @@ func writeReview(out io.Writer, result quantum.Resolution) error {
 		}
 	}
 	if len(result.Review) == 0 {
-		if len(result.Unclassified) == 0 {
+		if len(result.Unclassified) == 0 && len(result.Unresolved) == 0 {
 			fmt.Fprintln(&report, "No entries need review.")
 		} else {
 			fmt.Fprintln(&report, "No recorded entries need review.")
 		}
 	}
 	lines := strings.NewReplacer("\r", "\\r", "\n", "\\n", "\t", "\\t", "\x1b", "\\x1b")
+	if len(result.Unresolved) != 0 {
+		fmt.Fprintln(&report, "Unresolved citations")
+		var ids []string
+		for id := range result.Unresolved {
+			ids = append(ids, id)
+		}
+		slices.Sort(ids)
+		for _, id := range ids {
+			if missing := result.Unresolved[id]; len(missing) > 0 {
+				fmt.Fprintf(&report, "  %q requires %q\n", id, missing)
+			} else {
+				fmt.Fprintf(&report, "  %q has no citations\n", id)
+			}
+		}
+	}
 	for _, row := range result.Review {
 		for i, change := range row.Changes {
 			if i != 0 {

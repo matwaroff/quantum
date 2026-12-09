@@ -34,6 +34,10 @@ func TestMain(m *testing.M) {
 		if err := json.NewDecoder(os.Stdin).Decode(&req); err != nil {
 			os.Exit(2)
 		}
+		if req.Phase == "capture" && req.Workflow == "quantum" && !req.hasCapturePreviews() {
+			fmt.Fprintln(os.Stderr, "Quantum capture is missing its source previews")
+			os.Exit(2)
+		}
 		result, err := smoke(context.Background(), ".", req)
 		if err != nil {
 			os.Exit(3)
@@ -99,6 +103,15 @@ func TestExternalAdapterAndPairedMetrics(t *testing.T) {
 		if !slices.EqualFunc(result.Phases, []string{"capture", "review", "implement"},
 			func(phase phaseResult, name string) bool { return phase.Phase == name }) {
 			t.Errorf("unexpected phases for %s/%s: %+v", result.Scenario, result.Workflow, result.Phases)
+		}
+		if result.Workflow == "quantum" {
+			warm := result.WarmCapture
+			if warm == nil || warm.Usage == nil || warm.Usage.ModelSteps != 0 ||
+				warm.Usage.CostUSD == nil || *warm.Usage.CostUSD != 0 || warm.ToolCalls == nil || *warm.ToolCalls != 0 {
+				t.Errorf("expected model-free warm capture for %s: %+v", result.Scenario, warm)
+			}
+		} else if result.WarmCapture != nil {
+			t.Errorf("unexpected warm capture for %s", result.Workflow)
 		}
 	}
 	for _, want := range []string{"Benchmark started", "[18/18]", "capture started", "100 tokens", "18/18 passed", "100.0% recall"} {

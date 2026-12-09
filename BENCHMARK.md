@@ -107,6 +107,7 @@ Use `-runner PATH_TO_EXECUTABLE` to benchmark another agent. Each invocation rec
 Every response can include nonnegative `tokens` and `tool_calls` for that phase. Use the actual model usage. Omit unavailable counters. Keep diagnostics on standard error and return a nonzero exit code for failed invocations. The harness records the failure and any usage available in valid JSON on standard output. Keep tracked files and Git HEAD unchanged until implementation.
 
 Quantum capture can cite a JSON pointer as `json:inputs/file.json#/field` or a resolved event route as `event-route:inputs/consumer.json#inputs/registry.json`. Use the selector when its value supplies the relevant evidence for the conclusion.
+Quantum capture requests include `source_candidates` with the committed input paths and previews of small text files. The harness validates and records the returned citations before advancing the fixture.
 
 Example Quantum capture response:
 
@@ -117,6 +118,7 @@ Example Quantum capture response:
 ## Read the report
 
 - `trials` includes commit IDs, phases, elapsed time, available token and tool-call counts, review findings, expected IDs, file checks, and failure status.
+- Quantum's `capture` phase measures cold capture, from preparing source candidates through validating and recording the batch. The separate `warm_capture` measurement opens the same commit and reuses the same revisions with zero model steps and zero model cost. To benchmark just Quantum across all five fixtures, use `bench -scenarios all -workflow quantum`, with `-opencode PATH` for a live run.
 - Each trial's `elapsed_ms` includes fixture setup, workflow phases, Git transitions, and checks. OpenCode phase `usage` includes token breakdown, model steps, priced steps, and the sum of costs emitted by OpenCode. Compare `priced_steps` with `model_steps` before treating the cost as complete.
 - `summaries` includes pass rate, review recall and precision, raw review counts, critical misses, and timeouts per workflow.
 - `comparisons` pairs each workflow with Quantum by scenario and repetition. It reports median relative token savings and elapsed-time increase on successful pairs, plus differences in pass rate, recall, and precision as percentage points. Critical regressions count critical baseline checks that passed when the matching Quantum check failed or was unavailable.

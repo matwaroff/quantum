@@ -47,7 +47,20 @@ The CLI stores each revision and its dependency references together in an embedd
 
 ## Git evidence
 
-Use `git track` to create a fact for a file at a commit. A decision or plan can cite the returned revision just like any other fact. Use `git refresh` to check all tracked files in the scope at a later commit.
+Use `git candidates [PATH]` to get a commit ID and an inventory of committed files under an optional repository-relative path. Small text blobs include a preview. Pass that commit to `git capture -batch -commit COMMIT SCOPE` to validate and record an array of decisions and plans in one transaction.
+
+```json
+[
+  {"id":"expiry","kind":"decision","text":"Use Redis TTLs","source":"ADR-12","citations":["config/sessions.json"]},
+  {"id":"rollout","kind":"plan","text":"Verify expiry during rollout","source":"release checklist","citations":["expiry"]}
+]
+```
+
+Each citation names another item in the batch, a file, an expected absence such as `absent:config/override.json`, a selected value such as `json:config/sessions.json#/backend`, or a route such as `event-route:consumers/billing.json#contracts/registry.json`. Apply a batch in any dependency order. Items that cannot be validated and items that depend on them appear in `unresolved` in capture and resolve output. Submit an updated batch to supply the missing citations.
+
+Use `git capture SCOPE` to reuse a recorded scope without supplying citations again. At a descendant commit it checks the changed paths, reevaluates selectors that depend on them, and returns the review queue. If a selector's inputs move while its value stays equal, the next refresh follows those new paths and the recorded revision keeps its original provenance.
+
+Use `git track` to create an individually named fact at a commit. A decision or plan can cite the returned revision just like any other fact. Use `git refresh` to advance the scope and return evidence revision references.
 
 ```powershell
 $quantum = '.\bin\quantum.exe'

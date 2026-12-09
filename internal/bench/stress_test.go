@@ -2,6 +2,7 @@ package bench
 
 import (
 	"context"
+	"fmt"
 	"maps"
 	"os/exec"
 	"slices"
@@ -9,6 +10,20 @@ import (
 	"testing"
 	"time"
 )
+
+func resolveQuantum(fixture scenario, citations map[string][]string) (quantumReview, error) {
+	adapter := func(ctx context.Context, dir string, req request) (response, error) {
+		if req.Phase == "capture" {
+			return response{Citations: citations}, nil
+		}
+		return smoke(ctx, dir, req)
+	}
+	result, err := runTrial(context.Background(), adapter, time.Minute, fixture, workflows[len(workflows)-1], 1, benchmarkProgress{})
+	if err == nil && result.Error != "" {
+		err = fmt.Errorf("%s", result.Error)
+	}
+	return result.quantumReview, err
+}
 
 // Verify what a fresh reviewer can see in Git. The same committed additions,
 // moves and deletions must reach RTK, the agent's diff and the on-disk task.
@@ -96,10 +111,11 @@ func TestRegionalRolloutCitesAbsentOverride(t *testing.T) {
 		t.Fatalf("resolve: %v, untracked: %v", err, review.Untracked)
 	}
 	paths := review.ReviewPaths
+	overrideID := fmt.Sprintf("git:%q:%s", fixture.id, euOverride)
 	for id, want := range map[string][]string{
-		"eu-workers": {"eu-workers@1", euOverride + "@1", euOverride + "@2"},
-		"drain":      {"drain@1", euOverride + "@1", euOverride + "@2"},
-		"capacity":   {"capacity@1", "eu-workers@1", euOverride + "@1", euOverride + "@2"},
+		"eu-workers": {"eu-workers@1", overrideID + "@1", overrideID + "@2"},
+		"drain":      {"drain@1", overrideID + "@1", overrideID + "@2"},
+		"capacity":   {"capacity@1", "eu-workers@1", overrideID + "@1", overrideID + "@2"},
 	} {
 		if !slices.Equal(paths[id], want) {
 			t.Errorf("%s: got %v, want %v", id, paths[id], want)
@@ -149,7 +165,7 @@ func TestReviewPayloadIncludesBothChangedSources(t *testing.T) {
 		t.Fatal(err)
 	}
 	changes := review.ReviewChanges["billing"]
-	if len(changes) != 2 || changes[0].Before.Source != v1File || changes[1].Before.Source != registryFile ||
+	if len(changes) != 2 || !strings.HasSuffix(changes[0].Before.Source, ":"+v1File) || !strings.HasSuffix(changes[1].Before.Source, ":"+registryFile) ||
 		!strings.Contains(changes[1].After.Value, "order-v2.json") {
 		t.Fatalf("billing review changes: %+v", changes)
 	}

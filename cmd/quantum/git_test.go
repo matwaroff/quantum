@@ -279,11 +279,20 @@ func TestGitEvidenceCLI(t *testing.T) {
 			t.Fatalf("metadata and relocation triggered review: %+v", got.Review)
 		}
 
+		// Revision 1 still pins the old path. Refresh must use the
+		// relocated input when only that file changes.
+		write("inputs/archived-order-v1.json", `{"version":1,"topic":"orders.v1","key":"new_order_id"}`)
+		git("add", "inputs/archived-order-v1.json")
+		git("commit", "--quiet", "-m", "Change only the relocated schema")
+		if got := refreshValues(); !slices.Equal(got.Changed, []quantum.Ref{{ID: route.ID, Revision: 2}}) {
+			t.Fatalf("relocated schema edit: %+v", got)
+		}
+
 		write(policy, `{"page":null,"a/b":[9007199254740992]}`)
 		write(consumer, `{"supports":[1,2]}`)
 		git("add", "inputs")
 		git("commit", "--quiet", "-m", "Change paging and adopt v2")
-		if got := refreshValues(); !slices.Equal(got.Changed, []quantum.Ref{{ID: page.ID, Revision: 2}, {ID: number.ID, Revision: 2}, {ID: route.ID, Revision: 2}}) {
+		if got := refreshValues(); !slices.Equal(got.Changed, []quantum.Ref{{ID: page.ID, Revision: 2}, {ID: number.ID, Revision: 2}, {ID: route.ID, Revision: 3}}) {
 			t.Fatalf("selected value changes: %+v", got)
 		}
 		if got := resolveValues(); len(got.Review) != 2 || got.Review[0].Item.ID != "paging" || got.Review[1].Item.ID != "warehouse-routing" {
@@ -316,6 +325,7 @@ func TestGitEvidenceCLI(t *testing.T) {
 		if got := refreshValues(); len(got.Changed) != 0 {
 			t.Fatalf("repeated unavailable value: %+v", got)
 		}
+
 	})
 
 	t.Run("unclassified Git additions", func(t *testing.T) {
@@ -353,6 +363,37 @@ func TestGitEvidenceCLI(t *testing.T) {
 		git("commit", "--quiet", "-m", "Remove unclassified input")
 		if got := refreshCoverage(); len(got.Unclassified) != 0 {
 			t.Fatalf("deleted path is still unclassified: %+v", got)
+		}
+	})
+
+	t.Run("capture batch and reuse", func(t *testing.T) {
+		write(cookiePath, "Uncommitted working-tree content")
+		candidates := call("", "git", "candidates", "-repo", repo, "inputs")
+		if !bytes.Contains(candidates, []byte(cookiePath)) || !bytes.Contains(candidates, []byte("HTTPS")) ||
+			bytes.Contains(candidates, []byte("Uncommitted")) || bytes.Contains(candidates, []byte("owner.txt")) {
+			t.Fatalf("unexpected source catalogue: %s", candidates)
+		}
+		batch := `[
+			{"id":"launch","kind":"plan","text":"Check the policy before launch","source":"ADR","citations":["cookie-rule"]},
+			{"id":"cookie-rule","kind":"decision","text":"Use HTTPS cookies","source":"ADR","citations":["inputs/cookie policy.txt"]},
+			{"id":"missing-rule","kind":"decision","text":"Follow optional policy","source":"ADR","citations":["inputs/missing.txt"]},
+			{"id":"dependent-rule","kind":"plan","text":"Check optional policy","source":"ADR","citations":["missing-rule"]}
+		]`
+		cold := call(batch, gitArgs("capture", "-batch", "capture")...)
+		warm := call("", gitArgs("capture", "capture")...)
+		if !bytes.Equal(cold, warm) || !bytes.Equal(cold, call(batch, gitArgs("capture", "-batch", "capture")...)) {
+			t.Fatalf("capture changed on retry:\ncold %s\nwarm %s", cold, warm)
+		}
+		got := decodeGitResponse[store.GitCapture](t, warm)
+		if !slices.Equal(got.Unresolved["missing-rule"], []string{"inputs/missing.txt"}) ||
+			!slices.Equal(got.Unresolved["dependent-rule"], []string{"missing-rule"}) || len(got.Unresolved) != 2 {
+			t.Fatalf("missing evidence was hidden: %s", warm)
+		}
+		if human := call("", "resolve", "-db", db, "-human", "capture"); !bytes.Contains(human, []byte("Unresolved citations")) {
+			t.Fatalf("human review lost unresolved citations: %s", human)
+		}
+		if plan := read("launch"); plan.Revision != 1 || !slices.Equal(plan.DependsOn, []quantum.Ref{{ID: "cookie-rule", Revision: 1}}) {
+			t.Fatalf("batch did not record the graph: %+v", plan)
 		}
 	})
 }

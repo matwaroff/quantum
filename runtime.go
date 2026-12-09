@@ -131,9 +131,10 @@ func (k Knowledge) evidenceRevision() EvidenceRevision {
 }
 
 type Resolution struct {
-	Current      []Knowledge `json:"current"`
-	Review       []Review    `json:"review"`
-	Unclassified []string    `json:"unclassified,omitempty"`
+	Current      []Knowledge         `json:"current"`
+	Review       []Review            `json:"review"`
+	Unclassified []string            `json:"unclassified,omitempty"`
+	Unresolved   map[string][]string `json:"unresolved,omitempty"`
 }
 
 // Runtime holds an in-memory history. Its zero value is ready for use.

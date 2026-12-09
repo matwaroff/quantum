@@ -80,6 +80,10 @@ func (s Snapshot) PreviewBlob(ctx context.Context, blob string) (string, error) 
 	if length > 320 {
 		return "", nil
 	}
+	return s.preview(ctx, blob)
+}
+
+func (s Snapshot) preview(ctx context.Context, blob string) (string, error) {
 	data, err := s.ReadBlob(ctx, blob)
 	if err != nil {
 		return "", err
@@ -94,30 +98,80 @@ func (s Snapshot) PreviewBlob(ctx context.Context, blob string) (string, error) 
 	return strings.TrimSpace(string(data)), nil
 }
 
-// ChangedPaths reports added and removed paths between two committed trees.
-func (s Snapshot) ChangedPaths(ctx context.Context, previous string) (added, removed []string, err error) {
-	if previous == s.Commit {
-		return nil, nil, nil
+type Candidate struct {
+	Path    string `json:"path"`
+	Preview string `json:"preview,omitempty"`
+}
+
+// Candidates lists committed files with inline previews for small text blobs.
+func (s Snapshot) Candidates(ctx context.Context, prefix string) ([]Candidate, error) {
+	args := []string{"--literal-pathspecs", "ls-tree", "-rlz", "--full-tree", s.Commit}
+	if prefix != "" {
+		args = append(args, "--", prefix)
 	}
-	output, err := git(ctx, s.Repository, "diff", "--name-status", "-z", "--no-renames", "--diff-filter=AD", previous, s.Commit, "--")
+	output, err := git(ctx, s.Repository, args...)
+	if err != nil {
+		return nil, err
+	}
+	candidates := []Candidate{}
+	previews := make(map[string]string)
+	for _, entry := range bytes.Split(bytes.TrimSuffix(output, []byte{0}), []byte{0}) {
+		if len(entry) == 0 {
+			continue
+		}
+		metadata, name, ok := bytes.Cut(entry, []byte{'\t'})
+		fields := bytes.Fields(metadata)
+		if !ok || len(fields) != 4 {
+			return nil, fmt.Errorf("unexpected Git tree entry at %s", s.Commit)
+		}
+		if string(fields[1]) != "blob" {
+			continue
+		}
+		length, err := strconv.ParseInt(string(fields[3]), 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("read size of Git path %q: %w", name, err)
+		}
+		candidate := Candidate{Path: string(name)}
+		if length <= 320 {
+			blob := string(fields[2])
+			preview, ok := previews[blob]
+			if !ok {
+				preview, err = s.preview(ctx, blob)
+				if err != nil {
+					return nil, err
+				}
+				previews[blob] = preview
+			}
+			candidate.Preview = preview
+		}
+		candidates = append(candidates, candidate)
+	}
+	return candidates, nil
+}
+
+// ChangedPaths reports every changed path between two committed trees.
+func (s Snapshot) ChangedPaths(ctx context.Context, previous string) (map[string]byte, error) {
+	if previous == s.Commit {
+		return nil, nil
+	}
+	output, err := git(ctx, s.Repository, "diff", "--name-status", "-z", "--no-renames", "--ignore-submodules=none", previous, s.Commit, "--")
 	if err != nil || len(output) == 0 {
-		return nil, nil, err
+		return nil, err
 	}
 	fields := bytes.Split(output, []byte{0})
 	if len(fields)%2 != 1 || len(fields[len(fields)-1]) != 0 {
-		return nil, nil, fmt.Errorf("unexpected Git path changes at %s", s.Commit)
+		return nil, fmt.Errorf("unexpected Git path changes at %s", s.Commit)
 	}
+	changed := make(map[string]byte, len(fields)/2)
 	for i := 0; i < len(fields)-1; i += 2 {
 		switch string(fields[i]) {
-		case "A":
-			added = append(added, string(fields[i+1]))
-		case "D":
-			removed = append(removed, string(fields[i+1]))
+		case "A", "D", "M", "T":
+			changed[string(fields[i+1])] = fields[i][0]
 		default:
-			return nil, nil, fmt.Errorf("unexpected Git path status %q", fields[i])
+			return nil, fmt.Errorf("unexpected Git path status %q", fields[i])
 		}
 	}
-	return added, removed, nil
+	return changed, nil
 }
 
 func (s Snapshot) RequireDescendant(ctx context.Context, previous string) error {
